@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.maisonmk.emmanuel"
+    android:versionCode="12"
+    android:versionName="3.2">
+
+    <uses-sdk
+        android:minSdkVersion="21"
+        android:targetSdkVersion="28" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Offline downloads: know if the phone is on mobile data, and keep a long download running. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Only for voice messages in Chat. Phones without a microphone can still install the app. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <application
+        android:name=".MkApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".RegisterActivity" />
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DashboardActivity" />
+        <activity android:name=".ProfileActivity" />
+        <activity android:name=".SettingsActivity" />
+        <activity android:name=".LegalActivity" />
+        <activity
+            android:name=".ChatListActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ChatActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".CommentsActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReportBugActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="com.maisonmk.emmanuel.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <activity android:name=".PaymentHistoryActivity" />
+        <activity android:name=".DownloadsActivity" />
+        <service
+            android:name=".DownloadService"
+            android:exported="false" />
+        <activity android:name=".CertificatesActivity" />
+        <activity android:name=".SearchActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".VideosActivity" />
+        <activity
+            android:name=".AddVideoActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CourseActivity" />
+        <activity android:name=".PremiumActivity" />
+        <activity android:name=".LibraryActivity" android:windowSoftInputMode="adjustPan" />
+        <activity android:name=".BookOrdersActivity" />
+        <activity
+            android:name=".AddBookActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".PdfViewerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" />
+        <activity
+            android:name=".AddCourseActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".PlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:hardwareAccelerated="true"
+            android:theme="@style/PlayerTheme" />
+    </application>
+</manifest>

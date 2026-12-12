@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/tvBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="&#8249; Back"
+            android:textColor="@color/primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginTop="8dp"
+            android:text="Settings"
+            android:textColor="@color/text_dark"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- ACCOUNT -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="ACCOUNT" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvAccountName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="14dp"
+                android:textColor="@color/text_dark"
+                android:textSize="16sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/tvAccountEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="12dp"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowEditProfile"
+                style="@style/SettingsRow"
+                android:text="Edit profile" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowPayments"
+                style="@style/SettingsRow"
+                android:text="Payment history" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowCertificates"
+                style="@style/SettingsRow"
+                android:text="My certificates" />
+        </LinearLayout>
+
+        <!-- HELP -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="HELP &amp; FEEDBACK" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/rowReportBug"
+                style="@style/SettingsRow"
+                android:text="Report a bug (with screenshots)" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowDev1"
+                style="@style/SettingsRow"
+                android:text="Contact developer: emmapazweri@gmail.com" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowDev2"
+                style="@style/SettingsRow"
+                android:text="Contact developer: tresormayuto1962@gmail.com" />
+        </LinearLayout>
+
+        <!-- LEGAL -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="LEGAL" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/rowPrivacy"
+                style="@style/SettingsRow"
+                android:text="Privacy Policy" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowTerms"
+                style="@style/SettingsRow"
+                android:text="Terms of Service" />
+        </LinearLayout>
+
+        <!-- STORAGE -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="STORAGE" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/rowDownloads"
+                style="@style/SettingsRow"
+                android:text="My downloads (saved videos and PDFs)" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowWifiOnly"
+                style="@style/SettingsRow" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowClearCache"
+                style="@style/SettingsRow"
+                android:text="Clear saved course list and downloaded PDFs" />
+        </LinearLayout>
+
+        <!-- ABOUT -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="ABOUT" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnSettingsLogout"
+            style="@style/OutlineButton"
+            android:layout_marginBottom="24dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/btn_logout" />
+    </LinearLayout>
+</ScrollView>

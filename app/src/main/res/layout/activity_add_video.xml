@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="&#8249; Back"
+            android:textColor="@color/primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:layout_marginTop="8dp"
+            android:text="Add a video lesson"
+            android:textColor="@color/text_dark"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp"
+            android:text="Students see it as soon as you publish."
+            android:textColor="@color/text_muted"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etTitle"
+            style="@style/Field"
+            android:hint="Video title"
+            android:inputType="textCapSentences"
+            android:maxLength="120" />
+
+        <EditText
+            android:id="@+id/etCaption"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_input_area"
+            android:gravity="top"
+            android:hint="Caption: what will students learn?"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="1000"
+            android:padding="16dp"
+            android:textColor="@color/text_dark"
+            android:textColorHint="@color/text_muted" />
+
+        <Button
+            android:id="@+id/btnPick"
+            style="@style/OutlineButton"
+            android:text="Choose a video from this phone" />
+
+        <TextView
+            android:id="@+id/tvPicked"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_horizontal"
+            android:text="No file chosen"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_horizontal"
+            android:text="or paste a direct link to an MP4 video"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etLink"
+            style="@style/Field"
+            android:hint="https://example.com/lesson.mp4"
+            android:inputType="textUri" />
+
+        <LinearLayout
+            android:id="@+id/uploadBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <com.maisonmk.emmanuel.LoadingView
+                android:layout_width="64dp"
+                android:layout_height="64dp" />
+
+            <TextView
+                android:id="@+id/tvUploadStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Uploading..."
+                android:textColor="@color/text_dark"
+                android:textSize="14sp" />
+
+            <ProgressBar
+                android:id="@+id/uploadBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginTop="10dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:maxHeight="12dp"
+                android:minHeight="12dp"
+                android:progressDrawable="@drawable/bg_progress_light" />
+
+            <TextView
+                android:id="@+id/tvUploadPercent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="0%"
+                android:textColor="@color/primary"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnPublish"
+            style="@style/PillButton"
+            android:layout_marginBottom="24dp"
+            android:layout_marginTop="4dp"
+            android:text="Publish video" />
+    </LinearLayout>
+</ScrollView>

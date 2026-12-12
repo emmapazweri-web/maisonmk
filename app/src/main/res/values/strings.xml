@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Maison MK</string>
+    <string name="tagline">Learn public secretary skills online</string>
+    <string name="login_title">Welcome back</string>
+    <string name="register_title">Create your account</string>
+    <string name="hint_name">Full name</string>
+    <string name="hint_email">Email address</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_confirm">Confirm password</string>
+    <string name="btn_login">Log in</string>
+    <string name="btn_register">Register</string>
+    <string name="link_to_register">No account? Register</string>
+    <string name="link_to_login">Already registered? Log in</string>
+    <string name="btn_logout">Log out</string>
+</resources>

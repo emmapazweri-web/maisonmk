@@ -1,0 +1,17 @@
+MAISON MK Android UI Upgrade — v3.8
+
+What changed
+- Migrated all 25 screen Activity classes to AndroidX AppCompatActivity.
+- Added AndroidX AppCompat, Core, Activity and Material Components dependencies.
+- Enabled AndroidX and Jetifier in gradle.properties.
+- Updated the app theme to Material Components Light NoActionBar.
+- Added a shared MaterialButton style with rounded corners, stronger typography and subtle elevation.
+- Updated compile SDK to 34 and Java compatibility to 8.
+- Kept the existing application ID, API endpoints, screens, and target SDK 28 to avoid silently changing server behavior or runtime permission flows.
+
+Build
+Open the EmmanuelApp folder in Android Studio, allow Gradle sync, then Build > Make Project.
+If Android Studio asks to install Android SDK Platform 34, install it from SDK Manager.
+
+Note
+This source package was statically checked for XML well-formedness and Activity migration. A Gradle build could not be run in this environment because Gradle/Android SDK are not installed here.

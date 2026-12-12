@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#173B8F</color>
+    <color name="primary_dark">#10265E</color>
+    <color name="primary_soft">#EAF0FF</color>
+    <color name="primary_mid">#315CC7</color>
+    <color name="accent">#C52B43</color>
+    <color name="accent_soft">#FFF0F2</color>
+    <color name="background">#F5F7FC</color>
+    <color name="card">#FFFFFF</color>
+    <color name="surface_elevated">#FFFFFF</color>
+    <color name="text_dark">#111B33</color>
+    <color name="text_muted">#59657D</color>
+    <color name="text_hint">#8792A8</color>
+    <color name="track">#E2E7F1</color>
+    <color name="line">#E8ECF5</color>
+    <color name="video_bg">#080F22</color>
+    <color name="on_dark_muted">#D2DDF8</color>
+    <color name="pro_gold">#C58A20</color>
+    <color name="free_green">#218765</color>
+    <color name="nav_icon_idle">#8490A7</color>
+    <color name="nav_icon_active">#173B8F</color>
+    <color name="nav_label_active">#173B8F</color>
+    <color name="surface_tint">#F0F4FF</color>
+    <color name="success">#16845B</color>
+    <color name="warning">#B87512</color>
+    <color name="field_fill">#F1F4FA</color>
+    <color name="card_border">#E9EDF6</color>
+    <color name="shadow_soft">#0F173B8F</color>
+    <color name="chip_blue">#E8EEFF</color>
+    <color name="chip_rose">#FFE9ED</color>
+</resources>

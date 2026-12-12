@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <TextView
+            android:id="@+id/tvBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="&#8249; Back to login"
+            android:textColor="@color/primary"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/logo_mk" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:layout_marginTop="16dp"
+            android:text="Reset your password"
+            android:textColor="@color/text_dark"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- Step 1: ask for the email -->
+        <LinearLayout
+            android:id="@+id/stepEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:text="Enter the email you registered with and we will send you a 6-digit code."
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/etEmail"
+                style="@style/Field"
+                android:layout_marginBottom="20dp"
+                android:hint="@string/hint_email"
+                android:inputType="textEmailAddress" />
+
+            <Button
+                android:id="@+id/btnSend"
+                style="@style/PillButton"
+                android:text="Send code" />
+        </LinearLayout>
+
+        <!-- Step 2: code + new password -->
+        <LinearLayout
+            android:id="@+id/stepReset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/etCode"
+                style="@style/Field"
+                android:gravity="center"
+                android:hint="6-digit code"
+                android:inputType="number"
+                android:maxLength="6"
+                android:textSize="20sp" />
+
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/Field"
+                android:hint="New password"
+                android:inputType="textPassword" />
+
+            <EditText
+                android:id="@+id/etConfirm"
+                style="@style/Field"
+                android:layout_marginBottom="20dp"
+                android:hint="@string/hint_confirm"
+                android:inputType="textPassword" />
+
+            <Button
+                android:id="@+id/btnReset"
+                style="@style/PillButton"
+                android:text="Reset password" />
+
+            <TextView
+                android:id="@+id/tvResend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:padding="8dp"
+                android:text="Resend code"
+                android:textColor="@color/primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvChangeEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:padding="8dp"
+                android:text="Use a different email"
+                android:textColor="@color/primary"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

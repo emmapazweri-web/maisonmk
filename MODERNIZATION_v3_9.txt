@@ -1,0 +1,18 @@
+MAISON MK ANDROID APP - VERSION 3.9
+
+Visual refresh
+- Refined Maison MK navy/blue/red brand palette and surface tokens.
+- Updated shared headers with a modern blue gradient and red brand accent.
+- Softer 20dp cards, cleaner field outlines, rounded gradient actions and floating navigation surface.
+- Unified screen canvas and typography tokens across XML layouts.
+- Updated Material Components/AppCompat/Core/Activity dependencies.
+
+Compatibility and preserved behavior
+- Application ID remains com.maisonmk.emmanuel.
+- Existing Java activities, API/server integration, navigation destinations and screen IDs are preserved.
+- targetSdkVersion remains 28 to avoid silently changing legacy runtime permission behavior.
+- minSdkVersion remains 16.
+
+Build
+Open EmmanuelApp in Android Studio and run Gradle Sync, then Build > Make Project.
+This package has not been compiled in this environment; test login, registration, uploads, playback, downloads, chat and payments on a test device before release.

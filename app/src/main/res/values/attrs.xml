@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SkeletonView">
+        <attr name="variant" format="enum">
+            <enum name="list" value="0" />
+            <enum name="book" value="1" />
+            <enum name="avatar" value="2" />
+            <enum name="chat" value="3" />
+            <enum name="comment" value="4" />
+            <enum name="page" value="5" />
+        </attr>
+        <attr name="inset" format="dimension" />
+    </declare-styleable>
+</resources>

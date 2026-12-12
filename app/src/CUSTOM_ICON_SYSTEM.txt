@@ -1,0 +1,11 @@
+MAISON MK CUSTOM ICON SYSTEM — v3.10
+
+Custom Material-style vector icons are stored in app/src/main/res/drawable/.
+They are scalable XML vector assets and can be tinted in layouts.
+
+Available icons: book, video, chat, settings, certificate, profile, search,
+download, payment, help, add, arrow_back, lock, star.
+
+Dashboard quick actions now use MaterialButton icon slots while retaining
+the original view IDs and click handlers. Dashboard statistic cards include
+matching icon badges. Existing custom GearView and SearchIconView are retained.
