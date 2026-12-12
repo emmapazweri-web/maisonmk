@@ -32,6 +32,7 @@ public final class NotificationHelper {
     }
 
     public static void show(Context ctx, int id, String type, String title, String body) {
+        if (body != null && body.contains(ChatUtil.IMG_PREFIX)) body = "Sent you a photo";
         ensureChannel(ctx);
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;

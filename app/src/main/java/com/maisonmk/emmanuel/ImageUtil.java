@@ -99,13 +99,30 @@ public class ImageUtil {
     public static Bitmap tile(String title, int size) {
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
-        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setColor(Color.parseColor("#23409A"));
-        float r = size * 0.16f;
-        canvas.drawRoundRect(new RectF(0, 0, size, size), r, r, bg);
 
         String text = (title == null || title.trim().length() == 0)
                 ? "M" : title.trim().substring(0, 1).toUpperCase();
+
+        // Each letter gets its own gradient, so the course list is no longer one flat blue.
+        int[][] palette = {
+                {0xFF173B8F, 0xFF4D74E0}, {0xFF0F766E, 0xFF34B8A8}, {0xFF7C3AED, 0xFFA78BFA},
+                {0xFFC52B43, 0xFFF0707F}, {0xFFB45309, 0xFFF5A524}, {0xFF0369A1, 0xFF38BDF8}};
+        int[] pair = palette[Math.abs(text.charAt(0)) % palette.length];
+
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setShader(new android.graphics.LinearGradient(0, 0, size, size,
+                pair[0], pair[1], Shader.TileMode.CLAMP));
+        float r = size * 0.26f;
+        canvas.drawRoundRect(new RectF(0, 0, size, size), r, r, bg);
+
+        // Soft highlight circle in the corner.
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glow.setColor(0x24FFFFFF);
+        canvas.save();
+        canvas.clipRect(0, 0, size, size);
+        canvas.drawCircle(size * 0.95f, size * 0.05f, size * 0.42f, glow);
+        canvas.restore();
+
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setColor(Color.WHITE);
         tp.setTextSize(size * 0.46f);

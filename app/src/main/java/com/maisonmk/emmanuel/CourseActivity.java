@@ -42,6 +42,11 @@ public class CourseActivity extends AppCompatActivity {
     private Button btnComplete;
     private volatile boolean uploadingPdf = false;
 
+    private static final int REQ_QUIZ_PLAY = 51;
+    private static final int REQ_QUIZ_EDIT = 52;
+    /** The quizzes of this course with the student's results, from the server. */
+    private JSONArray quizzes = new JSONArray();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -92,6 +97,16 @@ public class CourseActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 boolean nowComplete = !session.isCourseComplete(progressKey);
+                if (nowComplete && !allQuizzesPassed()) {
+                    Toast.makeText(CourseActivity.this,
+                            "Pass all the quizzes and the final test first", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (nowComplete && doneItems() < totalItems()) {
+                    Toast.makeText(CourseActivity.this,
+                            "Open the video and every document of this course first", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 session.setCourseComplete(progressKey, nowComplete);
                 updateProgress();
                 if (nowComplete) {
@@ -117,6 +132,8 @@ public class CourseActivity extends AppCompatActivity {
             });
         }
         buildPdfs();
+        buildQuizzes();
+        loadQuizzes();
         buildContact(course.optJSONObject("contact"));
     }
 
@@ -180,10 +197,24 @@ public class CourseActivity extends AppCompatActivity {
     }
 
     private boolean wentToPremium = false;
+    private String videoUrl = "";
+
+    /** "Resume video (3:42)" on the video button, once the student has started it. */
+    private void refreshResumeLabels() {
+        if (videoUrl.length() == 0) return;
+        Button btn = (Button) findViewById(R.id.btnVideo);
+        if (btn == null) return;
+        int pos = Resume.video(this, videoUrl);
+        btn.setText(pos > 0 ? "Resume video from " + Resume.clock(pos) : "Watch the course video");
+    }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (session != null && course != null && findViewById(R.id.pdfList) != null) {
+            refreshResumeLabels();
+            buildPdfs();             // "page 12" hints refresh after reading
+        }
         // Back from the premium screen: reload the course, it may be unlocked now.
         if (wentToPremium && session != null && session.isPremium()) {
             wentToPremium = false;
@@ -223,6 +254,7 @@ public class CourseActivity extends AppCompatActivity {
             JSONObject d = pdfs.optJSONObject(i);
             if (d != null && !d.optBoolean("locked", false)) t++;
         }
+        t += quizzes.length();
         return t;
     }
 
@@ -234,6 +266,10 @@ public class CourseActivity extends AppCompatActivity {
             JSONObject d = pdfs.optJSONObject(i);
             if (d != null && !d.optBoolean("locked", false)
                     && session.isItemDone(progressKey, "p" + d.optInt("id"))) n++;
+        }
+        for (int i = 0; i < quizzes.length(); i++) {
+            JSONObject q = quizzes.optJSONObject(i);
+            if (q != null && q.optBoolean("passed", false)) n++;
         }
         return n;
     }
@@ -277,6 +313,14 @@ public class CourseActivity extends AppCompatActivity {
                             }
                         }
                     });
+                } catch (final ApiClient.ApiException e) {
+                    // The server decides: certificates need every quiz of every course passed.
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (e.code != 401) Toast.makeText(CourseActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
                 } catch (Exception ignored) {
                 }
             }
@@ -287,7 +331,7 @@ public class CourseActivity extends AppCompatActivity {
         int p = session.getProgress(progressKey);
         int total = totalItems();
         tvProgress.setText("Your progress: " + p + "%"
-                + (total > 0 ? "  (" + doneItems() + " of " + total + " opened)" : ""));
+                + (total > 0 ? "  (" + doneItems() + " of " + total + " done)" : ""));
         barProgress.setProgress(p);
         if (btnComplete != null) {
             btnComplete.setText(session.isCourseComplete(progressKey)
@@ -376,10 +420,13 @@ public class CourseActivity extends AppCompatActivity {
             OfflineSave.bind(this, save, Downloads.KIND_VIDEO, url, title, caption, size, null);
         }
 
+        videoUrl = url;
+        refreshResumeLabels();
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 session.setItemDone(progressKey, "v");
+                ProgressSync.push(session, course.optInt("id"), "v");
                 updateProgress();
                 if (isDirectVideo(url)) {
                     Intent i = new Intent(CourseActivity.this, PlayerActivity.class);
@@ -401,6 +448,221 @@ public class CourseActivity extends AppCompatActivity {
         int q = u.indexOf('?');
         if (q >= 0) u = u.substring(0, q);
         return u.endsWith(".mp4") || u.endsWith(".m4v") || u.endsWith(".3gp") || u.endsWith(".webm");
+    }
+
+    // ------------------------------------------------------------------ quizzes
+
+    private boolean allQuizzesPassed() {
+        for (int i = 0; i < quizzes.length(); i++) {
+            JSONObject q = quizzes.optJSONObject(i);
+            if (q != null && !q.optBoolean("passed", false)) return false;
+        }
+        return true;
+    }
+
+    private boolean lessonQuizzesPassed() {
+        for (int i = 0; i < quizzes.length(); i++) {
+            JSONObject q = quizzes.optJSONObject(i);
+            if (q != null && !"final".equals(q.optString("kind")) && !q.optBoolean("passed", false)) return false;
+        }
+        return true;
+    }
+
+    /** Asks the server for this course's quizzes and the student's results. */
+    private void loadQuizzes() {
+        final String token = session.token();
+        final int id = course.optInt("id");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final JSONObject r = ApiClient.get("quiz.php?action=list&course_id=" + id, token);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (isFinishing()) return;
+                            JSONArray list = r.optJSONArray("quizzes");
+                            quizzes = list == null ? new JSONArray() : list;
+                            updateProgress();       // counts passed quizzes, and may award the certificate
+                            buildQuizzes();
+                        }
+                    });
+                } catch (Exception ignored) {
+                    // Offline: the quiz card simply stays as it was.
+                }
+            }
+        }).start();
+    }
+
+    /** The "Quizzes & tests" card: one row per quiz, the final test last. */
+    private void buildQuizzes() {
+        LinearLayout list = (LinearLayout) findViewById(R.id.quizList);
+        list.removeAllViews();
+        int n = quizzes.length();
+        findViewById(R.id.quizBox).setVisibility(n > 0 || session.isAdmin() ? View.VISIBLE : View.GONE);
+        Button add = (Button) findViewById(R.id.btnAddQuiz);
+        if (session.isAdmin()) {
+            add.setVisibility(View.VISIBLE);
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openEditor(0);
+                }
+            });
+        }
+        if (n == 0 && session.isAdmin()) {
+            TextView none = new TextView(this);
+            none.setText("No quizzes yet. Add one \u2014 students pass them to earn their certificate.");
+            none.setTextSize(13);
+            none.setTextColor(getResources().getColor(R.color.text_muted));
+            none.setPadding(0, dp(8), 0, 0);
+            list.addView(none);
+        }
+
+        boolean lessonsDone = lessonQuizzesPassed();
+        for (int i = 0; i < n; i++) {
+            final JSONObject q = quizzes.optJSONObject(i);
+            if (q == null) continue;
+            final int quizId = q.optInt("id");
+            final String name = q.optString("title", "Quiz");
+            final boolean isFinal = "final".equals(q.optString("kind"));
+            final boolean passed = q.optBoolean("passed", false);
+            final boolean locked = isFinal && !lessonsDone && !session.isAdmin();
+            final int waitSec = q.isNull("wait_seconds") ? 0 : q.optInt("wait_seconds", 0);
+            final boolean waiting = !passed && !session.isAdmin() && waitSec > 0;
+            final int timeMin = q.optInt("time_limit_min", 0);
+            final int maxTries = q.optInt("max_attempts", 0);
+            final int perTry = q.optInt("questions", 0);
+            final int triesLeft = q.has("attempts_left") && !q.isNull("attempts_left") ? q.optInt("attempts_left") : -1;
+            int best = q.has("best") && !q.isNull("best") ? q.optInt("best") : -1;
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(12), 0, 0);
+            row.setBackgroundResource(R.drawable.bg_row_press);
+            row.setClickable(true);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (locked) {
+                        Toast.makeText(CourseActivity.this,
+                                "Pass the lesson quizzes to unlock the final test", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    if (waiting) {
+                        Toast.makeText(CourseActivity.this, "You can try this again in "
+                                + (waitSec >= 3600 ? ((waitSec + 3599) / 3600) + " h" : ((waitSec + 59) / 60) + " min"),
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    final Intent it = new Intent(CourseActivity.this, QuizActivity.class);
+                    it.putExtra(QuizActivity.EXTRA_QUIZ_ID, quizId);
+                    it.putExtra(QuizActivity.EXTRA_TITLE, name);
+                    it.putExtra(QuizActivity.EXTRA_COURSE_ID, course.optInt("id"));
+                    boolean rules = !session.isAdmin() && !passed && (timeMin > 0 || maxTries > 0 || isFinal);
+                    if (!rules) {
+                        startActivityForResult(it, REQ_QUIZ_PLAY);
+                        return;
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    sb.append(perTry).append(" questions");
+                    if (timeMin > 0) sb.append(" in ").append(timeMin).append(" minutes");
+                    sb.append(".");
+                    if (isFinal) sb.append("\nThe right answers are shown only at the end.");
+                    if (triesLeft >= 0) sb.append("\nAttempts left: ").append(triesLeft).append(". Quitting also uses one attempt.");
+                    sb.append("\n\nReady?");
+                    new android.app.AlertDialog.Builder(CourseActivity.this)
+                            .setTitle(name)
+                            .setMessage(sb.toString())
+                            .setNegativeButton("Not now", null)
+                            .setPositiveButton("Start", new android.content.DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(android.content.DialogInterface d, int w) {
+                                    startActivityForResult(it, REQ_QUIZ_PLAY);
+                                }
+                            })
+                            .show();
+                }
+            });
+
+            TextView icon = new TextView(this);
+            icon.setText(passed ? "\u2713" : (locked ? "\uD83D\uDD12" : (isFinal ? "\uD83C\uDFC6" : "\uD83D\uDCDD")));
+            icon.setGravity(Gravity.CENTER);
+            icon.setTextSize(passed ? 18 : 17);
+            icon.setTextColor(passed ? 0xFFFFFFFF : 0xFF173B8F);
+            android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable();
+            chip.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            chip.setColor(passed ? 0xFF16845B : 0xFFEAF0FF);
+            icon.setBackgroundDrawable(chip);
+            row.addView(icon, new LinearLayout.LayoutParams(dp(40), dp(40)));
+
+            LinearLayout text = new LinearLayout(this);
+            text.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tlp.leftMargin = dp(12);
+            row.addView(text, tlp);
+
+            TextView tvName = new TextView(this);
+            tvName.setText(name + (isFinal ? "  \u00B7  Final test" : ""));
+            tvName.setTextSize(15);
+            tvName.setTextColor(getResources().getColor(R.color.primary));
+            text.addView(tvName);
+
+            TextView meta = new TextView(this);
+            String info = q.optInt("questions") + " questions \u00B7 pass mark " + q.optInt("pass_mark", 70) + "%"
+                    + (timeMin > 0 ? " \u00B7 " + timeMin + " min" : "")
+                    + (maxTries > 0 ? " \u00B7 " + maxTries + " tries" : "");
+            if (locked) info = "Locked \u00B7 pass the lesson quizzes first";
+            else if (waiting) info = "Wait " + (waitSec >= 3600 ? ((waitSec + 3599) / 3600) + " h" : ((waitSec + 59) / 60) + " min")
+                    + " before your next try";
+            else if (passed) info = "Passed \u00B7 best score " + best + "%";
+            else if (best >= 0) info = "Best score " + best + "% \u00B7 not passed yet \u2014 try again";
+            meta.setText(info);
+            meta.setTextSize(12);
+            meta.setTextColor(passed ? 0xFF16845B : getResources().getColor(R.color.text_muted));
+            text.addView(meta);
+
+            if (session.isAdmin()) {
+                TextView edit = new TextView(this);
+                edit.setText("Edit");
+                edit.setTextSize(13);
+                edit.setTextColor(getResources().getColor(R.color.primary));
+                edit.setPadding(dp(10), dp(8), dp(6), dp(8));
+                edit.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openEditor(quizId);
+                    }
+                });
+                row.addView(edit);
+            } else if (!locked) {
+                TextView go = new TextView(this);
+                go.setText(waiting ? "Wait" : (passed ? "Retake" : (best >= 0 ? "Retry" : "Start")));
+                go.setTextSize(13);
+                go.setTextColor(getResources().getColor(R.color.primary));
+                go.setTypeface(go.getTypeface(), android.graphics.Typeface.BOLD);
+                go.setPadding(dp(10), dp(8), dp(4), dp(8));
+                row.addView(go);
+            }
+            list.addView(row);
+        }
+    }
+
+    private void openEditor(int quizId) {
+        Intent it = new Intent(this, QuizEditorActivity.class);
+        it.putExtra(QuizEditorActivity.EXTRA_COURSE_ID, course.optInt("id"));
+        it.putExtra(QuizEditorActivity.EXTRA_COURSE_TITLE, course.optString("title", ""));
+        it.putExtra(QuizEditorActivity.EXTRA_QUIZ_ID, quizId);
+        startActivityForResult(it, REQ_QUIZ_EDIT);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_QUIZ_PLAY || requestCode == REQ_QUIZ_EDIT) {
+            loadQuizzes();          // fresh results; passing the last quiz can finish the course
+        }
     }
 
     // --------------------------------------------------------------------- PDFs
@@ -451,6 +713,7 @@ public class CourseActivity extends AppCompatActivity {
                         return;
                     }
                     session.setItemDone(progressKey, "p" + id);
+                    ProgressSync.push(session, course.optInt("id"), "p" + id);
                     openPdf(url, name);
                     updateProgress();
                 }
@@ -503,7 +766,8 @@ public class CourseActivity extends AppCompatActivity {
             if (!pdfLocked && session.isItemDone(progressKey, "p" + id)) sizeText = "\u2713 Opened - " + sizeText;
             tvMeta.setText(pdfLocked ? sizeText + "Premium - tap to unlock"
                     : (session.isAdmin() ? sizeText + "tap " + (pdfPaid ? "PRO" : "FREE") + " to change"
-                    : sizeText + "tap to read"));
+                    : sizeText + (Resume.pdfPage(this, url) > 0
+                            ? "tap to continue on page " + (Resume.pdfPage(this, url) + 1) : "tap to read")));
             tvMeta.setTextSize(12);
             tvMeta.setTextColor(getResources().getColor(R.color.text_muted));
             text.addView(tvMeta);

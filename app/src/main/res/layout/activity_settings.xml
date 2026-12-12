@@ -24,6 +24,9 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:layout_marginTop="8dp"
+            android:drawableLeft="@drawable/ic_settings_custom"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical"
             android:text="Settings"
             android:textColor="@color/text_dark"
             android:textSize="24sp"
@@ -64,6 +67,7 @@
             <TextView
                 android:id="@+id/rowEditProfile"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_profile_custom"
                 android:text="Edit profile" />
 
             <View style="@style/RowDivider" />
@@ -71,6 +75,7 @@
             <TextView
                 android:id="@+id/rowPayments"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_payment_custom"
                 android:text="Payment history" />
 
             <View style="@style/RowDivider" />
@@ -78,7 +83,18 @@
             <TextView
                 android:id="@+id/rowCertificates"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_certificate_custom"
                 android:text="My certificates" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/btnSettingsLogout"
+                style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_logout_custom"
+                android:text="@string/btn_logout"
+                android:textColor="@color/accent"
+                android:fontFamily="sans-serif-medium" />
         </LinearLayout>
 
         <!-- HELP -->
@@ -93,6 +109,7 @@
             <TextView
                 android:id="@+id/rowReportBug"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_bug_custom"
                 android:text="Report a bug (with screenshots)" />
 
             <View style="@style/RowDivider" />
@@ -100,6 +117,7 @@
             <TextView
                 android:id="@+id/rowDev1"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_mail_custom"
                 android:text="Contact developer: emmapazweri@gmail.com" />
 
             <View style="@style/RowDivider" />
@@ -107,6 +125,7 @@
             <TextView
                 android:id="@+id/rowDev2"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_mail_custom"
                 android:text="Contact developer: tresormayuto1962@gmail.com" />
         </LinearLayout>
 
@@ -122,6 +141,7 @@
             <TextView
                 android:id="@+id/rowPrivacy"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_shield_custom"
                 android:text="Privacy Policy" />
 
             <View style="@style/RowDivider" />
@@ -129,6 +149,7 @@
             <TextView
                 android:id="@+id/rowTerms"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_doc_custom"
                 android:text="Terms of Service" />
         </LinearLayout>
 
@@ -144,19 +165,22 @@
             <TextView
                 android:id="@+id/rowDownloads"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_download_custom"
                 android:text="My downloads (saved videos and PDFs)" />
 
             <View style="@style/RowDivider" />
 
             <TextView
                 android:id="@+id/rowWifiOnly"
-                style="@style/SettingsRow" />
+                style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_wifi_custom" />
 
             <View style="@style/RowDivider" />
 
             <TextView
                 android:id="@+id/rowClearCache"
                 style="@style/SettingsRow"
+                android:drawableLeft="@drawable/ic_trash_custom"
                 android:text="Clear saved course list and downloaded PDFs" />
         </LinearLayout>
 
@@ -173,16 +197,13 @@
                 android:id="@+id/tvVersion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/ic_info_custom"
+                android:drawablePadding="14dp"
+                android:gravity="center_vertical"
                 android:padding="16dp"
                 android:textColor="@color/text_muted"
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnSettingsLogout"
-            style="@style/OutlineButton"
-            android:layout_marginBottom="24dp"
-            android:layout_marginTop="24dp"
-            android:text="@string/btn_logout" />
     </LinearLayout>
 </ScrollView>

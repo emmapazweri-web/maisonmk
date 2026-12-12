@@ -56,6 +56,8 @@ public class PdfViewerActivity extends AppCompatActivity {
     private PdfRenderer renderer;
     private ParcelFileDescriptor pfd;
     private int pageCount = 0;
+    private int lastFirst = 0;          // the page at the top of the screen
+    private boolean restored = false;
     private int[] pageW;
     private int[] pageH;
 
@@ -267,6 +269,23 @@ public class PdfViewerActivity extends AppCompatActivity {
                         tvCounter.setVisibility(View.VISIBLE);
                         adapter.notifyDataSetChanged();
                         updateCounter(0, 1);
+                        // Open on the page the student was reading last time.
+                        final int saved = Resume.pdfPage(PdfViewerActivity.this, url);
+                        if (saved > 0 && saved < pageCount) {
+                            lastFirst = saved;
+                            listView.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (closed) return;
+                                    listView.setSelection(saved);
+                                    restored = true;
+                                    Toast.makeText(PdfViewerActivity.this,
+                                            "Back to page " + (saved + 1), Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        } else {
+                            restored = true;
+                        }
                     }
                 });
             }
@@ -313,6 +332,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void updateCounter(int first, int visible) {
         if (pageCount == 0) return;
+        if (restored) lastFirst = first;
         int shown = first + 1;
         // When the list is scrolled to the end the last page may only be partly the "first" one.
         if (first + visible >= pageCount) shown = Math.max(shown, pageCount);
@@ -536,6 +556,13 @@ public class PdfViewerActivity extends AppCompatActivity {
                 adapter.notifyDataSetChanged();
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Only once the pages are on screen, so a document that never loaded doesn't erase the place.
+        if (pageCount > 0 && restored) Resume.savePdfPage(this, url, lastFirst);
     }
 
     @Override

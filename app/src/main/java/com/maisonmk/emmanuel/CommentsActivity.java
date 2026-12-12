@@ -49,6 +49,23 @@ public class CommentsActivity extends AppCompatActivity {
     private boolean sending = false;
     private boolean firstLoad = true;
 
+    private static final int BLUE = 0xFF173B8F;
+    private static final int BLUE_SOFT = 0xFFEAF0FF;
+    private static final int GREEN = 0xFF16845B;
+    private static final int GREEN_SOFT = 0xFFE6F6EF;
+    private static final int ORANGE = 0xFFC66A00;
+    private static final int ORANGE_SOFT = 0xFFFFF3E0;
+    private TextView tabAll;
+    private TextView tabQuestions;
+    private TextView btnAsk;
+    private TextView replyBar;
+    private boolean onlyQuestions = false;
+    private boolean askMode = false;
+    private int replyToId = 0;
+    private String replyToName = "";
+    private boolean amAdmin = false;
+    private int unanswered = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,6 +87,42 @@ public class CommentsActivity extends AppCompatActivity {
         btnLike = (TextView) findViewById(R.id.btnLike);
         etComment = (EditText) findViewById(R.id.etComment);
         btnSend = (Button) findViewById(R.id.btnSend);
+
+        tabAll = (TextView) findViewById(R.id.tabAll);
+        tabQuestions = (TextView) findViewById(R.id.tabQuestions);
+        btnAsk = (TextView) findViewById(R.id.btnAsk);
+        replyBar = (TextView) findViewById(R.id.replyBar);
+        amAdmin = session.isAdmin();
+        if (amAdmin) btnAsk.setVisibility(View.GONE);
+        tabAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onlyQuestions = false;
+                styleTabs();
+                load(false);
+            }
+        });
+        tabQuestions.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onlyQuestions = true;
+                styleTabs();
+                load(false);
+            }
+        });
+        btnAsk.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startAsking();
+            }
+        });
+        replyBar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearMode();
+            }
+        });
+        styleTabs();
 
         String title = getIntent().getStringExtra(EXTRA_TITLE);
         tvLessonTitle.setText(title == null ? "" : title);
@@ -116,7 +169,7 @@ public class CommentsActivity extends AppCompatActivity {
             @Override
             public void run() {
                 try {
-                    final JSONObject r = ApiClient.get("video_comments.php?video_id=" + videoId, token);
+                    final JSONObject r = ApiClient.get("video_comments.php?video_id=" + videoId + (onlyQuestions ? "&only=questions" : ""), token);
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -173,11 +226,15 @@ public class CommentsActivity extends AppCompatActivity {
         messageBox.setVisibility(View.GONE);
         scroll.setVisibility(View.VISIBLE);
 
+        unanswered = r.optInt("unanswered", 0);
+        styleTabs();
         commentList.removeAllViews();
         JSONArray arr = r.optJSONArray("comments");
         if (arr == null || arr.length() == 0) {
             TextView empty = new TextView(this);
-            empty.setText("No comments yet. Be the first to comment!");
+            empty.setText(onlyQuestions
+                    ? "No questions yet. Tap \"Ask the teacher\" if something is not clear."
+                    : "No comments yet. Be the first to comment!");
             empty.setTextColor(getResources().getColor(R.color.text_muted));
             empty.setTextSize(14);
             empty.setGravity(Gravity.CENTER);
@@ -268,22 +325,209 @@ public class CommentsActivity extends AppCompatActivity {
         tvText.setPadding(0, dp(6), 0, 0);
         col.addView(tvText);
 
+        final boolean isQuestion = c.optBoolean("is_question", false);
+        final boolean answered = c.optBoolean("answered", false);
+        final String shownName = name;
+        if (isQuestion) {
+            TextView st = new TextView(this);
+            st.setText(answered ? "\u2713 Answered by the teacher" : "\u23F3 Waiting for the teacher");
+            st.setTextSize(11);
+            st.setTypeface(null, Typeface.BOLD);
+            st.setTextColor(answered ? GREEN : ORANGE);
+            st.setBackgroundColor(answered ? GREEN_SOFT : ORANGE_SOFT);
+            st.setPadding(dp(8), dp(3), dp(8), dp(3));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.topMargin = dp(8);
+            col.addView(st, slp);
+        }
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.addView(actionText("Reply", BLUE, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startReply(id, shownName);
+            }
+        }));
+        if (amAdmin && isQuestion) {
+            actions.addView(actionText(answered ? "Reopen" : "Mark answered", GREEN, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    markAnswered(id, !answered);
+                }
+            }));
+        }
         if (canDelete) {
-            TextView del = new TextView(this);
-            del.setText("Delete");
-            del.setTextSize(12);
-            del.setTextColor(getResources().getColor(R.color.accent));
-            del.setPadding(0, dp(8), dp(16), dp(2));
-            del.setOnClickListener(new View.OnClickListener() {
+            actions.addView(actionText("Delete", getResources().getColor(R.color.accent), new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     confirmDelete(id);
                 }
-            });
-            col.addView(del);
+            }));
+        }
+        col.addView(actions);
+
+        JSONArray reps = c.optJSONArray("replies");
+        for (int i = 0; reps != null && i < reps.length(); i++) {
+            JSONObject rp = reps.optJSONObject(i);
+            if (rp != null) col.addView(buildReply(rp, id, shownName));
         }
         row.addView(col);
         return row;
+    }
+
+    private TextView actionText(String text, int color, View.OnClickListener l) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(12);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setTextColor(color);
+        t.setPadding(0, dp(8), dp(18), dp(4));
+        t.setOnClickListener(l);
+        return t;
+    }
+
+    /** One reply under a comment, slightly indented, with a blue bar on the left. */
+    private View buildReply(JSONObject rp, final int rootId, final String rootName) {
+        final int rid = rp.optInt("id");
+        String name = rp.optString("name", "");
+        boolean admin = rp.optBoolean("is_admin", false);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(admin ? BLUE_SOFT : 0xFFF5F6FA);
+        box.setPadding(dp(10), dp(8), dp(10), dp(8));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        box.setLayoutParams(lp);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView tn = new TextView(this);
+        tn.setText(rp.optBoolean("mine", false) ? name + " (you)" : name);
+        tn.setTextSize(13);
+        tn.setTypeface(null, Typeface.BOLD);
+        tn.setTextColor(getResources().getColor(R.color.text_dark));
+        tn.setSingleLine(true);
+        head.addView(tn);
+        if (admin) {
+            TextView badge = new TextView(this);
+            badge.setText("TEACHER");
+            badge.setTextSize(10);
+            badge.setTypeface(null, Typeface.BOLD);
+            badge.setTextColor(0xFFFFFFFF);
+            badge.setBackgroundResource(R.drawable.bg_badge);
+            badge.setPadding(dp(6), dp(1), dp(6), dp(1));
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bl.leftMargin = dp(6);
+            head.addView(badge, bl);
+        }
+        box.addView(head);
+        TextView td = new TextView(this);
+        td.setText(formatDate(rp.optString("created_at", "")));
+        td.setTextSize(11);
+        td.setTextColor(getResources().getColor(R.color.text_muted));
+        box.addView(td);
+        TextView tt = new TextView(this);
+        tt.setText(rp.optString("text", ""));
+        tt.setTextSize(14);
+        tt.setTextColor(getResources().getColor(R.color.text_dark));
+        tt.setPadding(0, dp(4), 0, 0);
+        box.addView(tt);
+        LinearLayout acts = new LinearLayout(this);
+        acts.addView(actionText("Reply", BLUE, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startReply(rootId, rootName);
+            }
+        }));
+        if (rp.optBoolean("can_delete", false)) {
+            acts.addView(actionText("Delete", getResources().getColor(R.color.accent), new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    confirmDelete(rid);
+                }
+            }));
+        }
+        box.addView(acts);
+        return box;
+    }
+
+    // ---------- reply / ask the teacher / answered ----------
+
+    private void styleTabs() {
+        styleTab(tabAll, !onlyQuestions, "All");
+        styleTab(tabQuestions, onlyQuestions, amAdmin && unanswered > 0 ? "Questions (" + unanswered + " open)" : "Questions");
+    }
+
+    private void styleTab(TextView t, boolean on, String text) {
+        t.setText(text);
+        t.setTextColor(on ? 0xFFFFFFFF : BLUE);
+        t.setBackgroundColor(on ? BLUE : BLUE_SOFT);
+        t.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
+    }
+
+    private void startReply(int rootId, String name) {
+        askMode = false;
+        replyToId = rootId;
+        replyToName = name;
+        replyBar.setText("Replying to " + name + "   \u2715 cancel");
+        replyBar.setVisibility(View.VISIBLE);
+        etComment.setHint("Write your reply...");
+        focusComposer();
+    }
+
+    private void startAsking() {
+        askMode = true;
+        replyToId = 0;
+        replyBar.setText("Your question goes to the teacher   \u2715 cancel");
+        replyBar.setVisibility(View.VISIBLE);
+        etComment.setHint("Ask the teacher about this lesson...");
+        focusComposer();
+    }
+
+    private void clearMode() {
+        askMode = false;
+        replyToId = 0;
+        replyBar.setVisibility(View.GONE);
+        etComment.setHint("Write a comment...");
+    }
+
+    private void focusComposer() {
+        etComment.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(etComment, InputMethodManager.SHOW_IMPLICIT);
+    }
+
+    private void markAnswered(final int commentId, final boolean value) {
+        final String token = session.token();
+        final HashMap<String, String> fields = new HashMap<String, String>();
+        fields.put("id", String.valueOf(commentId));
+        fields.put("answered", value ? "1" : "0");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String error = null;
+                try {
+                    ApiClient.post("mark_answered.php", token, fields);
+                } catch (ApiClient.ApiException e) {
+                    error = e.getMessage();
+                } catch (Exception e) {
+                    error = "Unexpected reply from the server.";
+                }
+                final String err = error;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        if (err != null) Toast.makeText(CommentsActivity.this, err, Toast.LENGTH_LONG).show();
+                        load(false);
+                    }
+                });
+            }
+        }).start();
     }
 
     private String formatDate(String raw) {
@@ -357,7 +601,7 @@ public class CommentsActivity extends AppCompatActivity {
         if (sending) return;
         final String text = etComment.getText().toString().trim();
         if (text.length() == 0) {
-            Toast.makeText(this, "Please write a comment first.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please write a message first.", Toast.LENGTH_SHORT).show();
             return;
         }
         sending = true;
@@ -367,6 +611,9 @@ public class CommentsActivity extends AppCompatActivity {
         final HashMap<String, String> fields = new HashMap<String, String>();
         fields.put("video_id", String.valueOf(videoId));
         fields.put("body", text);
+        if (replyToId > 0) fields.put("parent_id", String.valueOf(replyToId));
+        if (askMode) fields.put("question", "1");
+        final boolean wasAsk = askMode;
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -391,6 +638,11 @@ public class CommentsActivity extends AppCompatActivity {
                         }
                         etComment.setText("");
                         hideKeyboard();
+                        clearMode();
+                        if (wasAsk && !onlyQuestions) {
+                            onlyQuestions = true;       // show the new question straight away
+                            styleTabs();
+                        }
                         load(true);
                     }
                 });
@@ -400,7 +652,7 @@ public class CommentsActivity extends AppCompatActivity {
 
     private void confirmDelete(final int commentId) {
         new AlertDialog.Builder(this)
-                .setMessage("Delete this comment?")
+                .setMessage("Delete this message and the replies under it?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
                     @Override

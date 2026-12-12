@@ -127,6 +127,9 @@ public class Session {
         return ("," + progress.getString(itemsKey(courseId), "") + ",").contains("," + item + ",");
     }
 
+    /** Comma list of the opened items of a course ("v,p3"), or "". */
+    public String items(String courseId) { return progress.getString(itemsKey(courseId), ""); }
+
     public void setItemDone(String courseId, String item) {
         if (isItemDone(courseId, item)) return;
         String cur = progress.getString(itemsKey(courseId), "");

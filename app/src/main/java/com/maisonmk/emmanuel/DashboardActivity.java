@@ -113,6 +113,23 @@ public class DashboardActivity extends AppCompatActivity {
         btnProfile.setOnClickListener(openProfile);
         tvCompleteHint.setOnClickListener(openProfile);
 
+        final View cardAi = findViewById(R.id.cardAi);
+        cardAi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, AiChatActivity.class));
+            }
+        });
+        // the little robot gently floats
+        View robot = findViewById(R.id.ivAiRobot);
+        android.animation.ObjectAnimator bob = android.animation.ObjectAnimator.ofFloat(
+                robot, "translationY", 0f, -6f * getResources().getDisplayMetrics().density);
+        bob.setDuration(1300);
+        bob.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        bob.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        bob.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        bob.start();
+
         btnVideos.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -188,6 +205,12 @@ public class DashboardActivity extends AppCompatActivity {
         renderCourses();      // also updates the progress bars after coming back from a course
         refreshFromServer();
         loadCourses();
+        ProgressSync.pull(this, session, new Runnable() {
+            @Override
+            public void run() {
+                renderCourses();      // progress restored from the server
+            }
+        });
         loadChatUnread();
     }
 
@@ -378,23 +401,28 @@ public class DashboardActivity extends AppCompatActivity {
         final int id = course.optInt("id");
         final String title = course.optString("title", "");
         String desc = course.optString("description", "");
+        final boolean paid = course.optBoolean("premium", false);
+        final boolean locked = course.optBoolean("locked", false);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card_soft);
-        int pad = dp(12);
-        card.setPadding(pad, pad, pad, pad + dp(2));
+        card.setBackgroundResource(R.drawable.bg_course_card);
+        card.setElevation(dp(3));
+        int pad = dp(14);
+        card.setPadding(pad, pad, dp(12), pad);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(12);
+        lp.bottomMargin = dp(14);
+        lp.leftMargin = dp(2);
+        lp.rightMargin = dp(2);
         card.setLayoutParams(lp);
 
-        // Picture (the first one), or a coloured tile with the first letter.
-        ImageView iv = new RoundedImageView(this, 14);
+        // Picture (first one) or a coloured tile with the first letter.
+        ImageView iv = new RoundedImageView(this, 18);
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(84), dp(84)));
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(68), dp(68)));
         Bitmap placeholder = ImageUtil.tile(title, 168);
         JSONArray imgs = course.optJSONArray("images");
         String thumb = "";
@@ -416,18 +444,15 @@ public class DashboardActivity extends AppCompatActivity {
         colLp.leftMargin = dp(14);
         col.setLayoutParams(colLp);
 
-        final boolean paid = course.optBoolean("premium", false);
-        final boolean locked = course.optBoolean("locked", false);
-
-        // Title, with the FREE / PRO tag on the right.
-        // Admin sees FREE or PRO on every course; students see PRO on the paid ones.
+        // Title + FREE/PRO tag
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextSize(16);
+        tvTitle.setTextSize(16.5f);
         tvTitle.setTextColor(getResources().getColor(R.color.text_dark));
-        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tvTitle.setMaxLines(2);
         tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         titleRow.addView(tvTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -447,42 +472,45 @@ public class DashboardActivity extends AppCompatActivity {
             tvDesc.setTextColor(getResources().getColor(R.color.text_muted));
             tvDesc.setMaxLines(2);
             tvDesc.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            tvDesc.setPadding(0, dp(2), 0, 0);
+            tvDesc.setPadding(0, dp(3), 0, 0);
             col.addView(tvDesc);
         }
 
         if (locked) {
             TextView tvLock = new TextView(this);
-            tvLock.setText("Unlock with PRO  \u203A");
+            tvLock.setText("Unlock with PRO");
             tvLock.setTextSize(13);
-            tvLock.setTypeface(null, Typeface.BOLD);
+            tvLock.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             tvLock.setTextColor(getResources().getColor(R.color.pro_gold));
             tvLock.setPadding(0, dp(10), 0, 0);
             col.addView(tvLock);
         } else {
-            LinearLayout progRow = new LinearLayout(this);
-            progRow.setOrientation(LinearLayout.HORIZONTAL);
-            progRow.setGravity(Gravity.CENTER_VERTICAL);
-            LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            prLp.topMargin = dp(12);
-            progRow.setLayoutParams(prLp);
-
             ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
             bar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_course));
             bar.setMax(100);
             bar.setProgress(progress);
             Anim.progress(bar, progress);
-            progRow.addView(bar, new LinearLayout.LayoutParams(0, dp(6), 1f));
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
+            barLp.topMargin = dp(12);
+            col.addView(bar, barLp);
 
-            TextView tvPercent = new TextView(this);
-            tvPercent.setText(progress + "%");
-            tvPercent.setTextSize(12);
-            tvPercent.setTypeface(null, Typeface.BOLD);
-            tvPercent.setTextColor(getResources().getColor(R.color.primary));
-            tvPercent.setPadding(dp(10), 0, 0, 0);
-            progRow.addView(tvPercent);
-            col.addView(progRow);
+            TextView tvStatus = new TextView(this);
+            tvStatus.setTextSize(12);
+            tvStatus.setPadding(0, dp(6), 0, 0);
+            if (progress >= 100) {
+                tvStatus.setText("Completed");
+                tvStatus.setTextColor(getResources().getColor(R.color.success));
+                tvStatus.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            } else if (progress <= 0) {
+                tvStatus.setText("Not started");
+                tvStatus.setTextColor(getResources().getColor(R.color.text_hint));
+            } else {
+                tvStatus.setText(progress + "% complete");
+                tvStatus.setTextColor(getResources().getColor(R.color.primary));
+                tvStatus.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            }
+            col.addView(tvStatus);
         }
 
         if (session.isAdmin()) {
@@ -517,6 +545,18 @@ public class DashboardActivity extends AppCompatActivity {
             col.addView(adminRow);
         }
         card.addView(col);
+
+        // Round arrow button on the right (gold when the course is locked).
+        TextView go = new TextView(this);
+        go.setText(locked ? "\uD83D\uDD12" : "\u203A");
+        go.setGravity(Gravity.CENTER);
+        go.setTextSize(locked ? 14 : 22);
+        go.setTextColor(getResources().getColor(locked ? R.color.pro_gold : R.color.primary));
+        go.setIncludeFontPadding(false);
+        go.setBackgroundResource(locked ? R.drawable.bg_circle_gold_soft : R.drawable.bg_circle_soft);
+        LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        goLp.leftMargin = dp(8);
+        card.addView(go, goLp);
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override

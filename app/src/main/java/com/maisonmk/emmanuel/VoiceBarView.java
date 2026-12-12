@@ -7,12 +7,18 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
-/** The thin progress line with a dot, shown inside a voice message. */
+/**
+ * The waveform shown inside a voice message: a row of rounded bars. The bars already played are
+ * drawn in the bright colour. The shape comes from the message id, so it is the same every time.
+ */
 public class VoiceBarView extends View {
+
+    private static final int BARS = 34;
 
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint done = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final float[] heights = new float[BARS];
     private float progress = 0f;
 
     public VoiceBarView(Context c) { super(c); init(); }
@@ -22,11 +28,29 @@ public class VoiceBarView extends View {
         track.setStyle(Paint.Style.FILL);
         done.setStyle(Paint.Style.FILL);
         setColors(0x66FFFFFF, 0xFFFFFFFF);
+        setSeed(1);
     }
 
     public void setColors(int trackColor, int fillColor) {
         track.setColor(trackColor);
         done.setColor(fillColor);
+        invalidate();
+    }
+
+    /** Gives this message its own waveform shape. */
+    public void setSeed(int seed) {
+        long x = (seed * 2654435761L) ^ 0x5DEECE66DL;
+        float prev = 0.5f;
+        for (int i = 0; i < BARS; i++) {
+            x = (x * 6364136223846793005L + 1442695040888963407L);
+            float r = ((x >>> 33) & 0x3FF) / 1023f;           // 0..1
+            float h = 0.22f + 0.78f * r;
+            h = 0.55f * h + 0.45f * prev;                      // smooth neighbours
+            // taller in the middle, softer on the edges
+            float edge = 1f - Math.abs((i - BARS / 2f) / (BARS / 2f)) * 0.35f;
+            heights[i] = Math.max(0.18f, Math.min(1f, h * edge * 1.15f));
+            prev = h;
+        }
         invalidate();
     }
 
@@ -42,19 +66,20 @@ public class VoiceBarView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        float d = getResources().getDisplayMetrics().density;
-        float dot = 5f * d;
-        float thick = 3f * d;
-        float left = getPaddingLeft() + dot;
-        float right = getWidth() - getPaddingRight() - dot;
-        float cy = getHeight() / 2f;
+        float left = getPaddingLeft();
+        float width = getWidth() - left - getPaddingRight();
+        float height = getHeight() - getPaddingTop() - getPaddingBottom();
+        if (width <= 0 || height <= 0) return;
+        float slot = width / BARS;
+        float barW = slot * 0.58f;
+        float cy = getPaddingTop() + height / 2f;
+        int played = Math.round(progress * BARS);
 
-        rect.set(left, cy - thick / 2f, right, cy + thick / 2f);
-        canvas.drawRoundRect(rect, thick / 2f, thick / 2f, track);
-
-        float x = left + (right - left) * progress;
-        rect.set(left, cy - thick / 2f, x, cy + thick / 2f);
-        canvas.drawRoundRect(rect, thick / 2f, thick / 2f, done);
-        canvas.drawCircle(x, cy, dot, done);
+        for (int i = 0; i < BARS; i++) {
+            float h = Math.max(barW, heights[i] * height);
+            float x = left + i * slot + (slot - barW) / 2f;
+            rect.set(x, cy - h / 2f, x + barW, cy + h / 2f);
+            canvas.drawRoundRect(rect, barW / 2f, barW / 2f, i < played ? done : track);
+        }
     }
 }

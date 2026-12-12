@@ -18,6 +18,18 @@
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
+    <!-- Chat photos: the in-app camera and the in-app gallery. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
 
     <application
         android:name=".MkApp"
@@ -64,6 +76,14 @@
             android:authorities="com.maisonmk.emmanuel.share"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <activity
+            android:name=".AiChatActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ImagePickerActivity" />
+        <activity
+            android:name=".CameraActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait" />
         <activity android:name=".PaymentHistoryActivity" />
         <activity android:name=".DownloadsActivity" />
         <service
@@ -77,6 +97,10 @@
             android:name=".AddVideoActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".CourseActivity" />
+        <activity android:name=".QuizActivity" />
+        <activity
+            android:name=".QuizEditorActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PremiumActivity" />
         <activity android:name=".LibraryActivity" android:windowSoftInputMode="adjustPan" />
         <activity android:name=".BookOrdersActivity" />

@@ -127,7 +127,7 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
-        ((Button) findViewById(R.id.btnSettingsLogout))
+        findViewById(R.id.btnSettingsLogout)
                 .setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

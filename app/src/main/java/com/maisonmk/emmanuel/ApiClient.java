@@ -91,6 +91,12 @@ public class ApiClient {
     }
 
     public static JSONObject post(String endpoint, String token, Map<String, String> fields) throws ApiException {
+        return post(endpoint, token, fields, 25000);
+    }
+
+    /** Same, with a longer wait for the answer (the AI assistant can take a while). */
+    public static JSONObject post(String endpoint, String token, Map<String, String> fields,
+                                  int readTimeoutMs) throws ApiException {
         HttpURLConnection c = null;
         try {
             StringBuilder body = new StringBuilder();
@@ -106,6 +112,7 @@ public class ApiClient {
             byte[] data = body.toString().getBytes("UTF-8");
 
             c = open(BASE_URL + endpoint, token);
+            c.setReadTimeout(readTimeoutMs);
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setFixedLengthStreamingMode(data.length);

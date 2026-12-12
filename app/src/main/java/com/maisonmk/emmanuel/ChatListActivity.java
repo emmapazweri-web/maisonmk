@@ -368,6 +368,9 @@ public class ChatListActivity extends AppCompatActivity {
         if ("voice".equals(last.optString("kind"))) {
             return prefix + "Voice message (" + ChatUtil.duration(last.optLong("duration_ms", 0)) + ")";
         }
+        if (ChatUtil.parseImage(last.optString("text", "")) != null) {
+            return prefix + "Photo";
+        }
         return prefix + last.optString("text", "").replace('\n', ' ');
     }
 

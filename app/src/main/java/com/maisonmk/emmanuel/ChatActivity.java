@@ -3,7 +3,10 @@ package com.maisonmk.emmanuel;
 import android.Manifest;
 import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
@@ -18,6 +21,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.widget.FrameLayout;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -52,6 +56,7 @@ public class ChatActivity extends AppCompatActivity {
 
     private static final int POLL_MS = 3000;
     private static final int REQ_AUDIO = 77;
+    private static final int REQ_IMAGE = 78;
     private static final int MAX_VOICE_MS = 180000;   // 3 minutes
     private static final int MIN_VOICE_MS = 700;
 
@@ -90,6 +95,7 @@ public class ChatActivity extends AppCompatActivity {
     private EditText etMessage;
     private ChatIconView btnMic;
     private ChatIconView btnSend;
+    private ChatIconView btnAttach;
     private View normalBar;
     private View recordBar;
     private View recDot;
@@ -125,6 +131,7 @@ public class ChatActivity extends AppCompatActivity {
     private int recState = REC_IDLE;
     private File pendingFile;
     private int pendingMs;
+    private String sendingLabel = "Sending voice message...";
 
     private final Runnable pollTask = new Runnable() {
         @Override
@@ -194,6 +201,7 @@ public class ChatActivity extends AppCompatActivity {
         etMessage = (EditText) findViewById(R.id.etMessage);
         btnMic = (ChatIconView) findViewById(R.id.btnMic);
         btnSend = (ChatIconView) findViewById(R.id.btnSend);
+        btnAttach = (ChatIconView) findViewById(R.id.btnAttach);
         normalBar = findViewById(R.id.normalBar);
         recordBar = findViewById(R.id.recordBar);
         recDot = findViewById(R.id.recDot);
@@ -203,6 +211,8 @@ public class ChatActivity extends AppCompatActivity {
 
         btnMic.setIcon(ChatIconView.MIC);
         btnSend.setIcon(ChatIconView.SEND);
+        btnAttach.setIcon(ChatIconView.IMAGE);
+        btnAttach.setColor(0xFF5D6478);
         btnRecCancel.setIcon(ChatIconView.CLOSE);
         btnRecCancel.setColor(0xFF5D6478);
         btnRecSend.setIcon(ChatIconView.SEND);
@@ -226,6 +236,12 @@ public class ChatActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 sendText();
+            }
+        });
+        btnAttach.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickImage();
             }
         });
         btnMic.setOnClickListener(new View.OnClickListener() {
@@ -496,6 +512,7 @@ public class ChatActivity extends AppCompatActivity {
         final int id = m.optInt("id");
         final boolean mine = m.optBoolean("mine", false);
         boolean voice = "voice".equals(m.optString("kind"));
+        final String[] photo = voice ? null : ChatUtil.parseImage(m.optString("text", ""));
         long ts = m.optLong("ts", 0);
 
         int maxBubble = (int) (getResources().getDisplayMetrics().widthPixels * 0.78f);
@@ -512,14 +529,20 @@ public class ChatActivity extends AppCompatActivity {
         LinearLayout bubble = new LinearLayout(this);
         bubble.setOrientation(LinearLayout.VERTICAL);
         bubble.setBackgroundResource(mine ? R.drawable.bg_bubble_me : R.drawable.bg_bubble_them);
-        bubble.setPadding(dp(12), dp(8), dp(12), dp(6));
+        if (photo != null) {
+            bubble.setPadding(dp(4), dp(4), dp(4), dp(4));
+        } else {
+            bubble.setPadding(dp(14), dp(9), dp(14), dp(7));
+        }
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.gravity = mine ? Gravity.RIGHT : Gravity.LEFT;
         bubble.setLayoutParams(bl);
 
-        if (voice) {
-            int width = Math.min(dp(230), maxBubble - dp(24));
+        if (photo != null) {
+            addPhoto(bubble, photo, maxBubble, id, mine);
+        } else if (voice) {
+            int width = Math.min(dp(250), maxBubble - dp(28));
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
             line.setGravity(Gravity.CENTER_VERTICAL);
@@ -530,7 +553,7 @@ public class ChatActivity extends AppCompatActivity {
             h.durationMs = m.optInt("duration_ms", 0);
 
             h.btn = new PlayPauseView(this);
-            h.btn.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
+            h.btn.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
             if (mine) {
                 h.btn.setColors(0xFFFFFFFF, getResources().getColor(R.color.primary));
             } else {
@@ -542,16 +565,17 @@ public class ChatActivity extends AppCompatActivity {
             col.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            colLp.leftMargin = dp(8);
+            colLp.leftMargin = dp(10);
             col.setLayoutParams(colLp);
 
             h.bar = new VoiceBarView(this);
+            h.bar.setSeed(id);
             h.bar.setLayoutParams(new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(16)));
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(28)));
             if (mine) {
-                h.bar.setColors(0x66FFFFFF, 0xFFFFFFFF);
+                h.bar.setColors(0x55FFFFFF, 0xFFFFFFFF);
             } else {
-                h.bar.setColors(0xFFE3E6EE, getResources().getColor(R.color.primary));
+                h.bar.setColors(0xFFD5DCEC, getResources().getColor(R.color.primary));
             }
             col.addView(h.bar);
 
@@ -559,7 +583,8 @@ public class ChatActivity extends AppCompatActivity {
             h.tvTime.setText(ChatUtil.duration(h.durationMs));
             h.tvTime.setTextSize(12);
             h.tvTime.setTextColor(mutedColor);
-            h.tvTime.setPadding(dp(5), 0, 0, 0);
+            h.tvTime.setTypeface(Typeface.DEFAULT_BOLD);
+            h.tvTime.setPadding(0, dp(2), 0, 0);
             col.addView(h.tvTime);
             line.addView(col);
             bubble.addView(line);
@@ -588,6 +613,10 @@ public class ChatActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.gravity = Gravity.RIGHT;
         tl.topMargin = dp(2);
+        if (photo != null) {
+            tl.rightMargin = dp(8);
+            tl.bottomMargin = dp(2);
+        }
         tvTime.setLayoutParams(tl);
         bubble.addView(tvTime);
         row.addView(bubble);
@@ -913,6 +942,7 @@ public class ChatActivity extends AppCompatActivity {
 
     private void setRecState(int state) {
         recState = state;
+        if (state != REC_SENDING) sendingLabel = "Sending voice message...";
         boolean idle = (state == REC_IDLE);
         normalBar.setVisibility(idle ? View.VISIBLE : View.GONE);
         recordBar.setVisibility(idle ? View.GONE : View.VISIBLE);
@@ -925,7 +955,7 @@ public class ChatActivity extends AppCompatActivity {
         if (state == REC_RECORDING) {
             tvRecStatus.setText("Recording   0:00");
         } else if (state == REC_SENDING) {
-            tvRecStatus.setText("Sending voice message...");
+            tvRecStatus.setText(sendingLabel);
         } else if (state == REC_READY) {
             tvRecStatus.setText("Not sent. Tap the arrow to try again.");
         }
@@ -1056,6 +1086,207 @@ public class ChatActivity extends AppCompatActivity {
             h.tvTime.setText(ChatUtil.duration(h.durationMs));
         }
         playingId = -1;
+    }
+
+
+    // ---------- photos ----------
+
+    private void addPhoto(LinearLayout bubble, final String[] photo, int maxBubble,
+                          final int id, final boolean mine) {
+        int w0 = 0;
+        int h0 = 0;
+        try {
+            w0 = Integer.parseInt(photo[1]);
+            h0 = Integer.parseInt(photo[2]);
+        } catch (NumberFormatException ignored) {
+        }
+        float ratio = (w0 > 0 && h0 > 0) ? (float) h0 / w0 : 0.75f;
+        ratio = Math.max(0.55f, Math.min(1.35f, ratio));
+        int width = Math.min(dp(240), maxBubble - dp(8));
+        int height = Math.round(width * ratio);
+
+        RoundedImageView iv = new RoundedImageView(this, 16);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setBackgroundColor(0xFFDDE3F0);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(width, height));
+        ImageLoader.load(this, iv, photo[0], 720, null);
+        iv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPhoto(photo[0]);
+            }
+        });
+        if (mine) {
+            iv.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    confirmDelete(id);
+                    return true;
+                }
+            });
+        }
+        bubble.addView(iv);
+    }
+
+    /** Full-screen picture you can pinch and double-tap. */
+    private void showPhoto(final String url) {
+        final Dialog d = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF0B0F1A);
+
+        final ZoomImageView zoom = new ZoomImageView(this);
+        root.addView(zoom, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final TextView hint = new TextView(this);
+        hint.setText("Loading photo...");
+        hint.setTextColor(0xFFFFFFFF);
+        hint.setTextSize(15);
+        root.addView(hint, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+
+        TextView close = new TextView(this);
+        close.setText("Close \u2715");
+        close.setTextColor(0xFFFFFFFF);
+        close.setTextSize(15);
+        close.setBackgroundResource(R.drawable.bg_pill_dark);
+        close.setPadding(dp(16), dp(8), dp(16), dp(8));
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.RIGHT);
+        clp.topMargin = dp(28);
+        clp.rightMargin = dp(16);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                d.dismiss();
+            }
+        });
+        root.addView(close, clp);
+
+        d.setContentView(root);
+        d.show();
+
+        final boolean[] gone = new boolean[1];
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface dialog) {
+                gone[0] = true;
+                zoom.setImageDrawable(null);
+            }
+        });
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final Bitmap b = ApiClient.downloadBitmapScaled(url, 2048);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (gone[0] || isFinishing()) return;
+                        if (b == null) {
+                            hint.setText("Can't load this photo.");
+                            return;
+                        }
+                        hint.setVisibility(View.GONE);
+                        zoom.setImageBitmap(b);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void pickImage() {
+        if (recState != REC_IDLE) return;
+        hideKeyboard();
+        startActivityForResult(new Intent(this, ImagePickerActivity.class), REQ_IMAGE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_IMAGE || resultCode != RESULT_OK || data == null) return;
+        ArrayList<String> list = data.getStringArrayListExtra(ImagePickerActivity.EXTRA_URIS);
+        if (list == null || list.isEmpty()) return;
+        ArrayList<Uri> uris = new ArrayList<Uri>();
+        for (int i = 0; i < list.size(); i++) uris.add(Uri.parse(list.get(i)));
+        sendPhotos(uris);
+    }
+
+    private void sendPhotos(final List<Uri> uris) {
+        if (recState != REC_IDLE) return;
+        sendingLabel = uris.size() > 1 ? "Sending photo 1 of " + uris.size() + "..." : "Sending photo...";
+        setRecState(REC_SENDING);
+        final String token = session.token();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String error = null;
+                int sent = 0;
+                for (int i = 0; i < uris.size() && error == null; i++) {
+                    final int n = i + 1;
+                    if (uris.size() > 1) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                tvRecStatus.setText("Sending photo " + n + " of " + uris.size() + "...");
+                            }
+                        });
+                    }
+                    Uri uri = uris.get(i);
+                    try {
+                        Bitmap bmp = ImageUtil.decodeOriented(getContentResolver(), uri, 1600);
+                        if (bmp == null) throw new IOException("Can't read this picture.");
+                        int w = bmp.getWidth();
+                        int h = bmp.getHeight();
+                        byte[] jpg = ImageUtil.toJpeg(bmp, 82);
+                        bmp.recycle();
+
+                        HashMap<String, String> up = new HashMap<String, String>();
+                        List<ApiClient.FilePart> parts = new ArrayList<ApiClient.FilePart>();
+                        parts.add(new ApiClient.FilePart("photo", "photo.jpg", "image/jpeg", jpg));
+                        JSONObject r = ApiClient.postMultipartMixed("chat_image_upload.php", token, up, parts,
+                                null, null, null, null, 0, null);
+                        String url = r.optString("url", "");
+                        if (!url.startsWith(ChatUtil.imageHost())) {
+                            throw new IOException("The server did not accept the photo.");
+                        }
+                        HashMap<String, String> fields = new HashMap<String, String>();
+                        fields.put("to_id", String.valueOf(peerId));
+                        fields.put("kind", "text");
+                        fields.put("body", ChatUtil.imageBody(url, w, h));
+                        ApiClient.post("chat_send.php", token, fields);
+                        sent++;
+                        // photos taken with our camera are only kept until they are sent
+                        if ("file".equals(uri.getScheme()) && uri.getPath() != null
+                                && uri.getPath().startsWith(getCacheDir().getAbsolutePath())) {
+                            new File(uri.getPath()).delete();
+                        }
+                    } catch (ApiClient.ApiException e) {
+                        error = e.getMessage();
+                    } catch (IOException e) {
+                        error = e.getMessage() != null ? e.getMessage() : "Could not send the photo.";
+                    } catch (OutOfMemoryError e) {
+                        error = "This picture is too big for the phone's memory.";
+                    } catch (Exception e) {
+                        error = "Unexpected reply from the server.";
+                    }
+                }
+                final String err = error;
+                final int done = sent;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        setRecState(REC_IDLE);
+                        if (err != null) {
+                            String more = uris.size() > 1 ? " (" + done + " of " + uris.size() + " sent)" : "";
+                            Toast.makeText(ChatActivity.this, err + more, Toast.LENGTH_LONG).show();
+                        }
+                        if (done > 0) fetchNowForced();
+                    }
+                });
+            }
+        }).start();
     }
 
     // ---------- small helpers ----------

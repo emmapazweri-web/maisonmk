@@ -77,6 +77,8 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean userSeeking = false;
     private boolean controlsVisible = true;
     private int resumePos = 0;
+    private String videoKey = "";
+    private int saveTicks = 0;
     private int lastPos = -1;
     private int stalledTicks = 0;
 
@@ -112,6 +114,11 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         uri = Uri.parse(url);
+        videoKey = url;
+        resumePos = Resume.video(this, url);      // continue where the student stopped last time
+        if (resumePos > 0) {
+            Toast.makeText(this, "Continuing from " + Resume.clock(resumePos), Toast.LENGTH_SHORT).show();
+        }
         // A lesson saved for offline use plays from the phone (no data used, no buffering).
         if (Downloads.allowed(this) && Downloads.hasVideo(this, url)) {
             uri = Uri.fromFile(Downloads.fileFor(this, Downloads.KIND_VIDEO, url));
@@ -250,6 +257,7 @@ public class PlayerActivity extends AppCompatActivity {
             public void onCompletion(MediaPlayer mp) {
                 completed = true;
                 resumePos = 0;
+                Resume.clearVideo(PlayerActivity.this, videoKey);
                 btnPlay.setPlaying(false);
                 seek.setProgress(SEEK_MAX);
                 loading.setVisibility(View.GONE);
@@ -318,6 +326,12 @@ public class PlayerActivity extends AppCompatActivity {
         seek.setProgress((int) ((long) pos * SEEK_MAX / duration));
         seek.setSecondaryProgress(videoView.getBufferPercentage() * SEEK_MAX / 100);
         tvCurrent.setText(format(pos));
+
+        // Keep the place every few seconds, so even a crash or a swiped-away app loses almost nothing.
+        if (videoView.isPlaying() && ++saveTicks >= 20) {
+            saveTicks = 0;
+            Resume.saveVideo(this, videoKey, pos, duration);
+        }
 
         if (videoView.isPlaying()) {
             if (pos > 0 && pos != lastPos) {
@@ -565,6 +579,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (prepared) {
             int pos = videoView.getCurrentPosition();
             if (pos > 0) resumePos = pos;
+            if (!completed) Resume.saveVideo(this, videoKey, pos, videoView.getDuration());
             if (videoView.isPlaying()) videoView.pause();
             btnPlay.setPlaying(false);
         }

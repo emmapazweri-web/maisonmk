@@ -88,4 +88,40 @@ public class ChatUtil {
         if (k == yesterdayKey()) return "Yesterday";
         return new SimpleDateFormat("d MMM", Locale.US).format(new Date(ts * 1000L));
     }
+
+    // ---------- photo messages ----------
+    // A photo is sent as a normal text message whose body is "[img]<url>|<width>x<height>".
+    // The picture itself is uploaded first to uploads/chat/ on the server.
+
+    public static final String IMG_PREFIX = "[img]";
+
+    /** Only pictures that live in our own chat folder are ever shown. */
+    public static String imageHost() {
+        return ApiClient.BASE_URL.replace("/api/", "/uploads/chat/");
+    }
+
+    public static String imageBody(String url, int w, int h) {
+        return IMG_PREFIX + url + "|" + w + "x" + h;
+    }
+
+    /** Returns {url, width, height} or null when the text is not a photo message. */
+    public static String[] parseImage(String body) {
+        if (body == null || !body.startsWith(IMG_PREFIX)) return null;
+        String rest = body.substring(IMG_PREFIX.length()).trim();
+        String url = rest;
+        String w = "0";
+        String h = "0";
+        int bar = rest.indexOf('|');
+        if (bar > 0) {
+            url = rest.substring(0, bar);
+            String dims = rest.substring(bar + 1);
+            int x = dims.indexOf('x');
+            if (x > 0) {
+                w = dims.substring(0, x);
+                h = dims.substring(x + 1);
+            }
+        }
+        if (!url.startsWith(imageHost())) return null;
+        return new String[]{url, w, h};
+    }
 }

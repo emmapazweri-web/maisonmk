@@ -128,7 +128,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:background="@drawable/bg_composer_bar"
         android:orientation="vertical">
 
         <!-- Normal bar: write a message, or tap the microphone -->
@@ -140,23 +140,33 @@
             android:orientation="horizontal"
             android:padding="10dp">
 
+            <com.maisonmk.emmanuel.ChatIconView
+                android:id="@+id/btnAttach"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginRight="8dp"
+                android:background="@drawable/bg_circle_gray"
+                android:clickable="true"
+                android:contentDescription="Send a photo"
+                android:padding="12dp" />
+
             <EditText
                 android:id="@+id/etMessage"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_input"
+                android:background="@drawable/bg_composer_field"
                 android:hint="Write a message..."
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLength="2000"
                 android:maxLines="4"
                 android:minHeight="48dp"
-                android:paddingBottom="10dp"
-                android:paddingLeft="18dp"
+                android:paddingBottom="12dp"
+                android:paddingLeft="20dp"
                 android:paddingRight="18dp"
-                android:paddingTop="10dp"
+                android:paddingTop="12dp"
                 android:textColor="@color/text_dark"
-                android:textColorHint="@color/text_muted" />
+                android:textColorHint="@color/text_hint" />
 
             <FrameLayout
                 android:layout_width="48dp"
@@ -192,11 +202,18 @@
             android:gravity="center_vertical"
             android:minHeight="68dp"
             android:orientation="horizontal"
-            android:paddingBottom="10dp"
-            android:paddingLeft="18dp"
-            android:paddingRight="10dp"
-            android:paddingTop="10dp"
+            android:padding="10dp"
             android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_rec_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="18dp"
+                android:paddingRight="12dp">
 
             <View
                 android:id="@+id/recDot"
@@ -212,11 +229,13 @@
                 android:layout_weight="1"
                 android:textColor="@color/text_dark"
                 android:textSize="16sp" />
+            </LinearLayout>
 
             <com.maisonmk.emmanuel.ChatIconView
                 android:id="@+id/btnRecCancel"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
+                android:layout_marginLeft="10dp"
                 android:background="@drawable/bg_circle_gray"
                 android:clickable="true"
                 android:contentDescription="Cancel"
