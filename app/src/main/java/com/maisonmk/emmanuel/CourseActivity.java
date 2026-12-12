@@ -663,6 +663,7 @@ public class CourseActivity extends AppCompatActivity {
         if (requestCode == REQ_QUIZ_PLAY || requestCode == REQ_QUIZ_EDIT) {
             loadQuizzes();          // fresh results; passing the last quiz can finish the course
         }
+        handlePdfResult(requestCode, resultCode, data);
     }
 
     // --------------------------------------------------------------------- PDFs
@@ -843,9 +844,8 @@ public class CourseActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    /** Picks the PDF files chosen by the admin and uploads them. */
+    private void handlePdfResult(int requestCode, int resultCode, Intent data) {
         if (requestCode != REQ_PDF || resultCode != RESULT_OK || data == null) return;
 
         final java.util.ArrayList<Uri> uris = new java.util.ArrayList<Uri>();
