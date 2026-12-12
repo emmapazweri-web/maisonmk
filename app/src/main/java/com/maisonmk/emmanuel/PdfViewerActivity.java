@@ -1,5 +1,6 @@
 package com.maisonmk.emmanuel;
 
+import android.app.Activity;
 import androidx.appcompat.app.AppCompatActivity;
 import android.app.Dialog;
 import android.content.Intent;
