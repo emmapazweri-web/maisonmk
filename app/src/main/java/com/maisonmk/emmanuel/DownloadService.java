@@ -263,8 +263,8 @@ public class DownloadService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         android.app.NotificationChannel ch = new android.app.NotificationChannel(
-                CHANNEL_ID, "Offline downloads", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("Progress of lessons saved for offline use");
+                CHANNEL_ID, LanguageManager.tr(this, "Offline downloads"), NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription(LanguageManager.tr(this, "Progress of lessons saved for offline use"));
         nm.createNotificationChannel(ch);
     }
 
@@ -287,13 +287,13 @@ public class DownloadService extends Service {
         PendingIntent cancelPi = PendingIntent.getService(this, 2, cancel, flags);
 
         Notification.Builder b = builder();
-        b.setContentTitle(title)
-                .setContentText(text)
+        b.setContentTitle(LanguageManager.tr(this, title))
+                .setContentText(LanguageManager.tr(this, text))
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setOngoing(true)
                 .setContentIntent(openPi)
                 .setProgress(100, pct, indeterminate)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancel", cancelPi);
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, LanguageManager.tr(this, "Cancel"), cancelPi);
         return b.build();
     }
 
@@ -301,8 +301,11 @@ public class DownloadService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         int waiting = Math.max(0, pending.get() - 1);
-        String text = indeterminate ? "Saving..." : "Saving... " + pct + "%";
-        if (waiting > 0) text += "  (" + waiting + " more waiting)";
+        String text = LanguageManager.tr(this, indeterminate ? "Saving..." : "Saving... " + pct + "%");
+        if (waiting > 0) {
+            String suffix = waiting == 1 ? "  (1 more waiting)" : "  (" + waiting + " more waiting)";
+            text += LanguageManager.tr(this, suffix);
+        }
         nm.notify(PROGRESS_ID, progressNotification(label, text, pct, indeterminate));
     }
 
@@ -317,9 +320,11 @@ public class DownloadService extends Service {
         PendingIntent pi = PendingIntent.getActivity(this, id, open, flags);
 
         Notification.Builder b = builder();
-        b.setContentTitle(title)
-                .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
+        String translatedTitle = LanguageManager.tr(this, title);
+        String translatedText = LanguageManager.tr(this, text);
+        b.setContentTitle(translatedTitle)
+                .setContentText(translatedText)
+                .setStyle(new Notification.BigTextStyle().bigText(translatedText))
                 .setSmallIcon(ok ? android.R.drawable.stat_sys_download_done
                         : android.R.drawable.stat_notify_error)
                 .setAutoCancel(true)

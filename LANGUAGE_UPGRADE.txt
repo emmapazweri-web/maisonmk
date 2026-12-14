@@ -1,0 +1,40 @@
+MAISON MK - FOUR-LANGUAGE INTERFACE
+
+Supported app languages:
+- Français (fr)
+- English (en)
+- Kiswahili (sw)
+- Ikirundi (rn)
+
+The selected language is saved on the device. A language selector is available
+before sign-in on both Login and Register, and in Settings after sign-in. All
+33 manifest-declared Activity screens use MkActivity to apply the locale.
+
+Localization coverage:
+- Screen labels, headings, buttons, form hints and accessibility descriptions
+- Bottom navigation labels and dynamic interface status text
+- In-app confirmation dialogs, list-dialog labels and Toast messages
+- Built-in reminders and offline-download notification text/channel labels
+- XML string resources, with the same 29 resource keys in all four locales
+- Existing screens in the back stack can retranslate from their original text
+  after the selected language changes
+
+Content boundary:
+Course names and descriptions, teacher-authored lesson material, quiz
+questions/answers, chat messages, comments, AI-generated responses and other
+server/user-authored content are preserved as entered. Their surrounding app
+controls are localized, but arbitrary content is not machine-translated.
+The detailed Privacy Policy and Terms paragraphs are still maintained in
+English pending owner/legal review of the translated legal wording; their tabs,
+titles and section headings are localized. Android-owned permission/system
+dialogs may follow the phone's system language.
+
+Validation performed:
+- All 148 XML files parsed successfully.
+- All 33 manifest activities extend MkActivity.
+- Four locale string-resource files have matching keys (29 each).
+- Java source lexical scan and dynamic-regex syntax checks passed.
+
+Build note:
+A Gradle/Android SDK toolchain was not available in this environment, so an
+APK build and on-device runtime test could not be performed here.

@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -27,9 +26,14 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 /** One course: pictures, description, video, contact info and the student's progress. */
-public class CourseActivity extends AppCompatActivity {
+public class CourseActivity extends MkActivity {
 
     public static final String EXTRA_COURSE = "course";   // the course as JSON text
+    /** Optional "v", "p:<pdfId>" or "q:<quizId>": open that item straight away (Continue learning). */
+    public static final String EXTRA_RESUME = "resume";
+
+    private String resumeKind = "";
+    private int resumeId = 0;
 
     private Session session;
     private String progressKey;
@@ -71,6 +75,19 @@ public class CourseActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_course);
 
+        String resume = getIntent().getStringExtra(EXTRA_RESUME);
+        if (resume != null && resume.length() > 0) {
+            resumeKind = resume.substring(0, 1);
+            int colon = resume.indexOf(':');
+            if (colon >= 0) {
+                try {
+                    resumeId = Integer.parseInt(resume.substring(colon + 1));
+                } catch (Exception ignored) {
+                }
+            }
+            getIntent().removeExtra(EXTRA_RESUME);      // only once, not again after a rotation
+        }
+
         findViewById(R.id.tvBack).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -98,13 +115,11 @@ public class CourseActivity extends AppCompatActivity {
             public void onClick(View v) {
                 boolean nowComplete = !session.isCourseComplete(progressKey);
                 if (nowComplete && !allQuizzesPassed()) {
-                    Toast.makeText(CourseActivity.this,
-                            "Pass all the quizzes and the final test first", Toast.LENGTH_LONG).show();
+                    Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, "Pass all the quizzes and the final test first"), Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (nowComplete && doneItems() < totalItems()) {
-                    Toast.makeText(CourseActivity.this,
-                            "Open the video and every document of this course first", Toast.LENGTH_LONG).show();
+                    Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, "Open the video and every document of this course first"), Toast.LENGTH_LONG).show();
                     return;
                 }
                 session.setCourseComplete(progressKey, nowComplete);
@@ -135,6 +150,19 @@ public class CourseActivity extends AppCompatActivity {
         buildQuizzes();
         loadQuizzes();
         buildContact(course.optJSONObject("contact"));
+
+        if (LastActivity.VIDEO.equals(resumeKind)) {
+            resumeKind = "";
+            final View vb = findViewById(R.id.btnVideo);
+            if (vb != null && vb.getVisibility() == View.VISIBLE) {
+                vb.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) vb.performClick();
+                    }
+                });
+            }
+        }
     }
 
     /** The FREE / PRO tag of this course, and (admin) the button that switches it. */
@@ -180,7 +208,7 @@ public class CourseActivity extends AppCompatActivity {
                             if (updated != null) course = updated;
                             buildCourseMark();
                             buildPdfs();
-                            Toast.makeText(CourseActivity.this, premium ? "Now PRO (paid)." : "Now FREE.",
+                            Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, premium ? "Now PRO (paid)." : "Now FREE.") ,
                                     Toast.LENGTH_SHORT).show();
                         }
                     });
@@ -188,7 +216,7 @@ public class CourseActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(CourseActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -205,7 +233,9 @@ public class CourseActivity extends AppCompatActivity {
         Button btn = (Button) findViewById(R.id.btnVideo);
         if (btn == null) return;
         int pos = Resume.video(this, videoUrl);
-        btn.setText(pos > 0 ? "Resume video from " + Resume.clock(pos) : "Watch the course video");
+        boolean watched = session != null && session.isItemDone(progressKey, "v");
+        btn.setText(pos > 0 ? "Resume video from " + Resume.clock(pos)
+                : (watched ? "\u2713 Watched - watch again" : "Watch the course video"));
     }
 
     @Override
@@ -213,6 +243,7 @@ public class CourseActivity extends AppCompatActivity {
         super.onResume();
         if (session != null && course != null && findViewById(R.id.pdfList) != null) {
             refreshResumeLabels();
+            updateProgress();        // the video may have just been watched to the end
             buildPdfs();             // "page 12" hints refresh after reading
         }
         // Back from the premium screen: reload the course, it may be unlocked now.
@@ -307,18 +338,17 @@ public class CourseActivity extends AppCompatActivity {
                         @Override
                         public void run() {
                             if (r.optBoolean("ok", false)) {
-                                Toast.makeText(CourseActivity.this,
-                                        "Certificate ready — open My certificates",
+                                Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, "Certificate ready — open My certificates"),
                                         Toast.LENGTH_LONG).show();
                             }
                         }
                     });
                 } catch (final ApiClient.ApiException e) {
-                    // The server decides: certificates need every quiz of every course passed.
+                    // The server decides: a course certificate needs that course finished (video, documents, quizzes).
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            if (e.code != 401) Toast.makeText(CourseActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            if (e.code != 401) Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 } catch (Exception ignored) {
@@ -405,6 +435,7 @@ public class CourseActivity extends AppCompatActivity {
         Button btn = (Button) findViewById(R.id.btnVideo);
         btn.setVisibility(View.VISIBLE);
         long size = course.optLong("video_size", 0);
+        final long videoBytes = size;
         final String meta = size > 0 ? Formatter.formatShortFileSize(this, size) : "";
         final String caption = course.optString("description", "");
 
@@ -425,15 +456,22 @@ public class CourseActivity extends AppCompatActivity {
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                session.setItemDone(progressKey, "v");
-                ProgressSync.push(session, course.optInt("id"), "v");
-                updateProgress();
+                LastActivity.save(CourseActivity.this, course.optInt("id"),
+                        course.optString("title", ""), LastActivity.VIDEO, 0, "Course video");
+                if (!isDirectVideo(url)) {
+                    // A web page (YouTube...) cannot be tracked, so opening it counts.
+                    session.setItemDone(progressKey, "v");
+                    ProgressSync.push(session, course.optInt("id"), "v");
+                    updateProgress();
+                }
                 if (isDirectVideo(url)) {
                     Intent i = new Intent(CourseActivity.this, PlayerActivity.class);
+                    i.putExtra(PlayerActivity.EXTRA_COURSE_ID, course.optInt("id"));
                     i.putExtra(PlayerActivity.EXTRA_URL, url);
                     i.putExtra(PlayerActivity.EXTRA_TITLE, title);
                     i.putExtra(PlayerActivity.EXTRA_CAPTION, caption);
                     i.putExtra(PlayerActivity.EXTRA_META, meta);
+                    i.putExtra(PlayerActivity.EXTRA_SIZE, videoBytes);
                     startActivity(i);
                 } else {
                     // A web page (YouTube, Vimeo...): let the phone open it in the right app.
@@ -539,23 +577,24 @@ public class CourseActivity extends AppCompatActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(12), 0, 0);
-            row.setBackgroundResource(R.drawable.bg_row_press);
+            row.setPadding(dp(12), dp(12), dp(12), dp(12));
+            row.setBackgroundResource(R.drawable.bg_quiz_row);
             row.setClickable(true);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     if (locked) {
-                        Toast.makeText(CourseActivity.this,
-                                "Pass the lesson quizzes to unlock the final test", Toast.LENGTH_LONG).show();
+                        Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, "Pass the lesson quizzes to unlock the final test"), Toast.LENGTH_LONG).show();
                         return;
                     }
                     if (waiting) {
-                        Toast.makeText(CourseActivity.this, "You can try this again in "
+                        Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, "You can try this again in ")
                                 + (waitSec >= 3600 ? ((waitSec + 3599) / 3600) + " h" : ((waitSec + 59) / 60) + " min"),
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
+                    LastActivity.save(CourseActivity.this, course.optInt("id"),
+                            course.optString("title", ""), LastActivity.QUIZ, quizId, name);
                     final Intent it = new Intent(CourseActivity.this, QuizActivity.class);
                     it.putExtra(QuizActivity.EXTRA_QUIZ_ID, quizId);
                     it.putExtra(QuizActivity.EXTRA_TITLE, name);
@@ -572,7 +611,7 @@ public class CourseActivity extends AppCompatActivity {
                     if (isFinal) sb.append("\nThe right answers are shown only at the end.");
                     if (triesLeft >= 0) sb.append("\nAttempts left: ").append(triesLeft).append(". Quitting also uses one attempt.");
                     sb.append("\n\nReady?");
-                    new android.app.AlertDialog.Builder(CourseActivity.this)
+                    new LanguageManager.Builder(CourseActivity.this)
                             .setTitle(name)
                             .setMessage(sb.toString())
                             .setNegativeButton("Not now", null)
@@ -589,13 +628,14 @@ public class CourseActivity extends AppCompatActivity {
             TextView icon = new TextView(this);
             icon.setText(passed ? "\u2713" : (locked ? "\uD83D\uDD12" : (isFinal ? "\uD83C\uDFC6" : "\uD83D\uDCDD")));
             icon.setGravity(Gravity.CENTER);
-            icon.setTextSize(passed ? 18 : 17);
+            icon.setTextSize(passed ? 20 : 18);
             icon.setTextColor(passed ? 0xFFFFFFFF : 0xFF173B8F);
             android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable();
-            chip.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            chip.setColor(passed ? 0xFF16845B : 0xFFEAF0FF);
+            chip.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            chip.setCornerRadius(dp(14));
+            chip.setColor(passed ? 0xFF16845B : (isFinal ? 0xFFFFF3DC : 0xFFE3EAFB));
             icon.setBackgroundDrawable(chip);
-            row.addView(icon, new LinearLayout.LayoutParams(dp(40), dp(40)));
+            row.addView(icon, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
             LinearLayout text = new LinearLayout(this);
             text.setOrientation(LinearLayout.VERTICAL);
@@ -605,14 +645,17 @@ public class CourseActivity extends AppCompatActivity {
 
             TextView tvName = new TextView(this);
             tvName.setText(name + (isFinal ? "  \u00B7  Final test" : ""));
-            tvName.setTextSize(15);
-            tvName.setTextColor(getResources().getColor(R.color.primary));
+            tvName.setTextSize(15.5f);
+            tvName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+            tvName.setTextColor(getResources().getColor(R.color.text_dark));
             text.addView(tvName);
 
             TextView meta = new TextView(this);
             String info = q.optInt("questions") + " questions \u00B7 pass mark " + q.optInt("pass_mark", 70) + "%"
                     + (timeMin > 0 ? " \u00B7 " + timeMin + " min" : "")
-                    + (maxTries > 0 ? " \u00B7 " + maxTries + " tries" : "");
+                    + (maxTries > 0 ? (triesLeft >= 0 && !passed
+                            ? " \u00B7 " + triesLeft + " of " + maxTries + " tries left"
+                            : " \u00B7 " + maxTries + " tries") : "");
             if (locked) info = "Locked \u00B7 pass the lesson quizzes first";
             else if (waiting) info = "Wait " + (waitSec >= 3600 ? ((waitSec + 3599) / 3600) + " h" : ((waitSec + 59) / 60) + " min")
                     + " before your next try";
@@ -640,12 +683,33 @@ public class CourseActivity extends AppCompatActivity {
                 TextView go = new TextView(this);
                 go.setText(waiting ? "Wait" : (passed ? "Retake" : (best >= 0 ? "Retry" : "Start")));
                 go.setTextSize(13);
-                go.setTextColor(getResources().getColor(R.color.primary));
-                go.setTypeface(go.getTypeface(), android.graphics.Typeface.BOLD);
-                go.setPadding(dp(10), dp(8), dp(4), dp(8));
-                row.addView(go);
+                go.setGravity(Gravity.CENTER);
+                go.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+                go.setTextColor(waiting ? 0xFF6B7488 : (passed ? 0xFF16845B : 0xFFFFFFFF));
+                android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+                pill.setCornerRadius(dp(20));
+                pill.setColor(waiting ? 0xFFE9EDF7 : (passed ? 0xFFE6F6EF : 0xFF173B8F));
+                go.setBackgroundDrawable(pill);
+                go.setPadding(dp(16), dp(8), dp(16), dp(8));
+                LinearLayout.LayoutParams golp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                golp.leftMargin = dp(8);
+                row.addView(go, golp);
             }
-            list.addView(row);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.topMargin = dp(10);
+            list.addView(row, rowLp);
+            if (LastActivity.QUIZ.equals(resumeKind) && resumeId == quizId) {
+                resumeKind = "";
+                final View target = row;
+                target.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) target.performClick();
+                    }
+                });
+            }
         }
     }
 
@@ -714,6 +778,8 @@ public class CourseActivity extends AppCompatActivity {
                         return;
                     }
                     session.setItemDone(progressKey, "p" + id);
+                    LastActivity.save(CourseActivity.this, course.optInt("id"),
+                            course.optString("title", ""), LastActivity.PDF, id, name);
                     ProgressSync.push(session, course.optInt("id"), "p" + id);
                     openPdf(url, name);
                     updateProgress();
@@ -802,6 +868,16 @@ public class CourseActivity extends AppCompatActivity {
                 row.addView(del);
             }
             list.addView(row);
+            if (LastActivity.PDF.equals(resumeKind) && resumeId == id) {
+                resumeKind = "";
+                final View target = row;
+                target.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) target.performClick();
+                    }
+                });
+            }
         }
     }
 
@@ -814,7 +890,7 @@ public class CourseActivity extends AppCompatActivity {
             i.putExtra(PdfViewerActivity.EXTRA_TITLE, name);
             startActivity(i);
         } else {
-            Toast.makeText(this, "This Android version can't show PDFs inside the app. "
+            Toast.makeText(this, LanguageManager.tr(this, "This Android version can't show PDFs inside the app. ")
                     + "Opening it with another app.", Toast.LENGTH_LONG).show();
             PdfViewerActivity.openElsewhere(this, url);
         }
@@ -827,7 +903,7 @@ public class CourseActivity extends AppCompatActivity {
         JSONArray pdfs = course.optJSONArray("pdfs");
         int have = pdfs == null ? 0 : pdfs.length();
         if (have >= PdfUpload.MAX_PDFS) {
-            Toast.makeText(this, "A course can have up to " + PdfUpload.MAX_PDFS
+            Toast.makeText(this, LanguageManager.tr(this, "A course can have up to ") + PdfUpload.MAX_PDFS
                     + " PDFs. Remove one first.", Toast.LENGTH_LONG).show();
             return;
         }
@@ -840,7 +916,7 @@ public class CourseActivity extends AppCompatActivity {
         try {
             startActivityForResult(Intent.createChooser(i, "Choose PDF files"), REQ_PDF);
         } catch (Exception e) {
-            Toast.makeText(this, "No app found to pick files.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No app found to pick files."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -917,11 +993,11 @@ public class CourseActivity extends AppCompatActivity {
                         btnAddPdf.setEnabled(true);
                         buildPdfs();
                         if (err.length() > 0) {
-                            Toast.makeText(CourseActivity.this, (ok > 0 ? ok + " added. " : "")
-                                    + "Problem - " + err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, (ok > 0 ? ok + " added. " : "")
+                                    + "Problem - " + err) , Toast.LENGTH_LONG).show();
                         } else {
-                            Toast.makeText(CourseActivity.this, ok == 1 ? "PDF added. Students can read it now."
-                                    : ok + " PDFs added. Students can read them now.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, ok == 1 ? "PDF added. Students can read it now."
+                                    : ok + " PDFs added. Students can read them now.") , Toast.LENGTH_LONG).show();
                         }
                     }
                 });
@@ -941,7 +1017,7 @@ public class CourseActivity extends AppCompatActivity {
     }
 
     private void confirmRemovePdf(final int pdfId, String name) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Remove \"" + name + "\" from this course? Students will no longer see it.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Remove", new DialogInterface.OnClickListener() {
@@ -968,7 +1044,7 @@ public class CourseActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(CourseActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(CourseActivity.this, LanguageManager.tr(CourseActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -1058,7 +1134,7 @@ public class CourseActivity extends AppCompatActivity {
         try {
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, "No app found to open this.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No app found to open this."), Toast.LENGTH_LONG).show();
         }
     }
 

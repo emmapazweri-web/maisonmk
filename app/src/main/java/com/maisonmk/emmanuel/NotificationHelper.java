@@ -25,14 +25,16 @@ public final class NotificationHelper {
         if (nm == null) return;
         android.app.NotificationChannel ch = new android.app.NotificationChannel(
                 CHANNEL_ID,
-                "Maison MK",
+                LanguageManager.tr(ctx, "Maison MK"),
                 NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("Courses, videos, chat and premium updates");
+        ch.setDescription(LanguageManager.tr(ctx, "Courses, videos, chat and premium updates"));
         nm.createNotificationChannel(ch);
     }
 
     public static void show(Context ctx, int id, String type, String title, String body) {
         if (body != null && body.contains(ChatUtil.IMG_PREFIX)) body = "Sent you a photo";
+        title = LanguageManager.tr(ctx, title == null ? "Maison MK" : title);
+        body = LanguageManager.tr(ctx, body == null ? "" : body);
         ensureChannel(ctx);
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -50,9 +52,9 @@ public final class NotificationHelper {
         } else {
             b = new Notification.Builder(ctx);
         }
-        b.setContentTitle(title == null ? "Maison MK" : title)
-                .setContentText(body == null ? "" : body)
-                .setStyle(new Notification.BigTextStyle().bigText(body == null ? "" : body))
+        b.setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setAutoCancel(true)
                 .setContentIntent(pi);

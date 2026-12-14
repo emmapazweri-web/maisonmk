@@ -12,4 +12,20 @@
     <string name="link_to_register">No account? Register</string>
     <string name="link_to_login">Already registered? Log in</string>
     <string name="btn_logout">Log out</string>
+    <string name="language">Language</string>
+    <string name="choose_language">Choose your language</string>
+    <string name="settings">Settings</string>
+    <string name="account">ACCOUNT</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="payment_history">Payment history</string>
+    <string name="certificates">My certificates</string>
+    <string name="help_feedback">HELP &amp; FEEDBACK</string>
+    <string name="report_bug">Report a bug</string>
+    <string name="legal">LEGAL</string>
+    <string name="privacy">Privacy Policy</string>
+    <string name="terms">Terms of Service</string>
+    <string name="study">STUDY</string>
+    <string name="storage">STORAGE</string>
+    <string name="about">ABOUT</string>
+    <string name="back">‹ Back</string>
 </resources>

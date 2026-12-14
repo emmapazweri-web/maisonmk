@@ -43,7 +43,7 @@ public final class OfflineSave {
                 int p = DownloadService.progress(url);
                 if (p != DownloadService.NONE) {
                     DownloadService.cancel(url);
-                    Toast.makeText(a, "Download cancelled.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, LanguageManager.tr(a, "Download cancelled."), Toast.LENGTH_SHORT).show();
                 } else if (Downloads.hasKind(a, kind, url)) {
                     confirmRemove(a, kind, url, title, new Runnable() {
                         @Override
@@ -108,6 +108,61 @@ public final class OfflineSave {
         view.setTypeface(view.getTypeface(), Typeface.BOLD);
     }
 
+    // ----------------------------------------------------------- the round icon button
+
+    /** The YouTube-style download icon (used in the video player). Same rules as the text button. */
+    public static void bindIcon(final Activity a, final DownloadIconView icon, final String kind, final String url,
+                                final String title, final String caption, final long size) {
+        refreshIcon(a, icon, kind, url);
+        icon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (DownloadService.progress(url) != DownloadService.NONE) {
+                    DownloadService.cancel(url);
+                    Toast.makeText(a, LanguageManager.tr(a, "Download cancelled."), Toast.LENGTH_SHORT).show();
+                } else if (Downloads.hasKind(a, kind, url)) {
+                    confirmRemove(a, kind, url, title, new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshIcon(a, icon, kind, url);
+                        }
+                    });
+                } else {
+                    save(a, kind, url, title, caption, size, new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshIcon(a, icon, kind, url);
+                            watchIcon(a, icon, kind, url);
+                        }
+                    });
+                }
+                refreshIcon(a, icon, kind, url);
+                watchIcon(a, icon, kind, url);
+            }
+        });
+        watchIcon(a, icon, kind, url);
+    }
+
+    private static void watchIcon(final Activity a, final DownloadIconView icon, final String kind, final String url) {
+        if (DownloadService.progress(url) == DownloadService.NONE) return;
+        icon.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (a.isFinishing() || icon.getWindowToken() == null) return;
+                refreshIcon(a, icon, kind, url);
+                if (DownloadService.progress(url) != DownloadService.NONE) icon.postDelayed(this, 500);
+            }
+        }, 500);
+    }
+
+    private static void refreshIcon(Activity a, DownloadIconView icon, String kind, String url) {
+        int p = DownloadService.progress(url);
+        icon.setLocked(!Downloads.allowed(a));
+        if (p != DownloadService.NONE) icon.setState(DownloadIconView.SAVING, Math.max(p, 0));
+        else if (Downloads.hasKind(a, kind, url)) icon.setState(DownloadIconView.SAVED, 100);
+        else icon.setState(DownloadIconView.IDLE, 0);
+    }
+
     // ------------------------------------------------------------------------ steps
 
     /** Premium check, then storage check, then connection check, then start. */
@@ -115,25 +170,25 @@ public final class OfflineSave {
                             final String title, final String caption, final long size,
                             final Runnable started) {
         if (!Downloads.allowed(a)) {
-            Toast.makeText(a, "Offline downloads are a Premium feature.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, LanguageManager.tr(a, "Offline downloads are a Premium feature."), Toast.LENGTH_LONG).show();
             PremiumActivity.open(a, "Offline downloads");
             return;
         }
         if (url == null || url.length() == 0
                 || (Downloads.KIND_VIDEO.equals(kind) && !isDirectVideo(url))) {
-            Toast.makeText(a, "This lesson is a web link, so it can't be saved on the phone.",
+            Toast.makeText(a, LanguageManager.tr(a, "This lesson is a web link, so it can't be saved on the phone."),
                     Toast.LENGTH_LONG).show();
             return;
         }
         if (!Downloads.isOnline(a)) {
-            Toast.makeText(a, "No internet connection. Connect once to save this lesson.",
+            Toast.makeText(a, LanguageManager.tr(a, "No internet connection. Connect once to save this lesson."),
                     Toast.LENGTH_LONG).show();
             return;
         }
 
         long free = Downloads.freeBytes(a);
         if (size > 0 && free < size + 30L * 1024 * 1024) {
-            new AlertDialog.Builder(a)
+            new LanguageManager.Builder(a)
                     .setTitle("Not enough storage")
                     .setMessage("This lesson needs about " + Formatter.formatShortFileSize(a, size)
                             + " but the phone has only " + Formatter.formatShortFileSize(a, free)
@@ -147,7 +202,7 @@ public final class OfflineSave {
             String amount = size > 0 ? "about " + Formatter.formatShortFileSize(a, size) : "a lot of data";
             boolean wifiOnly = new Session(a).wifiOnlyDownloads();
             if (wifiOnly || size <= 0 || size >= BIG_ON_MOBILE) {
-                new AlertDialog.Builder(a)
+                new LanguageManager.Builder(a)
                         .setTitle("You are on mobile data")
                         .setMessage((wifiOnly
                                 ? "Downloads are set to Wi-Fi only. "
@@ -171,21 +226,21 @@ public final class OfflineSave {
     private static void begin(Activity a, String kind, String url, String title, String caption,
                               Runnable started) {
         DownloadService.start(a.getApplicationContext(), kind, url, title, caption);
-        Toast.makeText(a, "Saving \"" + title + "\"... You can leave this screen; "
+        Toast.makeText(a, LanguageManager.tr(a, "Saving \"") + title + "\"... You can leave this screen; "
                 + "it continues in the background.", Toast.LENGTH_LONG).show();
         if (started != null) started.run();
     }
 
     private static void confirmRemove(final Activity a, final String kind, final String url,
                                       String title, final Runnable onChanged) {
-        new AlertDialog.Builder(a)
+        new LanguageManager.Builder(a)
                 .setMessage("Remove \"" + title + "\" from this phone? You can save it again later.")
                 .setNegativeButton("Keep", null)
                 .setPositiveButton("Remove", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         Downloads.deleteKind(a, kind, url);
-                        Toast.makeText(a, "Removed from this phone.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(a, LanguageManager.tr(a, "Removed from this phone."), Toast.LENGTH_SHORT).show();
                         if (onChanged != null) onChanged.run();
                     }
                 })

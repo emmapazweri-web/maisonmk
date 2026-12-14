@@ -1,7 +1,6 @@
 package com.maisonmk.emmanuel;
 
 import android.Manifest;
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -47,7 +46,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /** One conversation: text messages and voice messages, refreshed every few seconds. */
-public class ChatActivity extends AppCompatActivity {
+public class ChatActivity extends MkActivity {
 
     public static final String EXTRA_PEER_ID = "peer_id";
     public static final String EXTRA_NAME = "name";
@@ -384,8 +383,7 @@ public class ChatActivity extends AppCompatActivity {
                             fetching = false;
                             if (isFinishing()) return;
                             if (e.code == 401) {
-                                Toast.makeText(ChatActivity.this,
-                                        "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                                 finish();
                             } else if (!initialLoaded) {
                                 loadingBox.setVisibility(View.GONE);
@@ -685,7 +683,7 @@ public class ChatActivity extends AppCompatActivity {
                         if (isFinishing()) return;
                         if (err != null) {
                             if (etMessage.getText().toString().length() == 0) etMessage.setText(text);
-                            Toast.makeText(ChatActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, err) , Toast.LENGTH_LONG).show();
                             return;
                         }
                         // Fetch right away: the server returns everything new, in the right order.
@@ -706,7 +704,7 @@ public class ChatActivity extends AppCompatActivity {
     // ---------- delete my message ----------
 
     private void confirmDelete(final int id) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Delete this message for everyone?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
@@ -739,7 +737,7 @@ public class ChatActivity extends AppCompatActivity {
                     public void run() {
                         if (isFinishing()) return;
                         if (err != null) {
-                            Toast.makeText(ChatActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, err) , Toast.LENGTH_LONG).show();
                             return;
                         }
                         if (playingId == id) stopPlayback();
@@ -774,7 +772,7 @@ public class ChatActivity extends AppCompatActivity {
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             startRecording();
         } else {
-            Toast.makeText(this, "Allow the microphone to send voice messages.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Allow the microphone to send voice messages."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -796,8 +794,7 @@ public class ChatActivity extends AppCompatActivity {
                 @Override
                 public void onInfo(MediaRecorder r, int what, int extra) {
                     if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
-                        Toast.makeText(ChatActivity.this,
-                                "Maximum length reached: sending your voice message.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, "Maximum length reached: sending your voice message."), Toast.LENGTH_SHORT).show();
                         finishRecording(true);
                     }
                 }
@@ -810,7 +807,7 @@ public class ChatActivity extends AppCompatActivity {
             } catch (Exception ignored) {
             }
             recFile.delete();
-            Toast.makeText(this, "Can't start the microphone. Is another app using it?", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Can't start the microphone. Is another app using it?"), Toast.LENGTH_LONG).show();
             return;
         }
         recorder = mr;
@@ -846,7 +843,7 @@ public class ChatActivity extends AppCompatActivity {
         if (!ok || elapsed < MIN_VOICE_MS || recFile == null || recFile.length() < 500) {
             if (recFile != null) recFile.delete();
             setRecState(REC_IDLE);
-            Toast.makeText(this, "Too short. Tap the microphone, speak, then tap send.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Too short. Tap the microphone, speak, then tap send."), Toast.LENGTH_LONG).show();
             return;
         }
         pendingFile = recFile;
@@ -905,7 +902,7 @@ public class ChatActivity extends AppCompatActivity {
                         if (err != null) {
                             if (isFinishing()) return;
                             setRecState(REC_READY);
-                            Toast.makeText(ChatActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, err) , Toast.LENGTH_LONG).show();
                             return;
                         }
                         // Keep my own recording on the phone, so playing it needs no download.
@@ -1013,7 +1010,7 @@ public class ChatActivity extends AppCompatActivity {
                         if (isFinishing()) return;
                         h.tvTime.setText(ChatUtil.duration(h.durationMs));
                         if (err != null) {
-                            Toast.makeText(ChatActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, err) , Toast.LENGTH_LONG).show();
                             return;
                         }
                         // Play it only if the person did not tap another voice message meanwhile.
@@ -1056,7 +1053,7 @@ public class ChatActivity extends AppCompatActivity {
             } catch (Exception ignored) {
             }
             f.delete();     // maybe a broken download: it will be downloaded again next time
-            Toast.makeText(this, "Can't play this voice message.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Can't play this voice message."), Toast.LENGTH_LONG).show();
             return;
         }
         player = mp;
@@ -1280,7 +1277,7 @@ public class ChatActivity extends AppCompatActivity {
                         setRecState(REC_IDLE);
                         if (err != null) {
                             String more = uris.size() > 1 ? " (" + done + " of " + uris.size() + " sent)" : "";
-                            Toast.makeText(ChatActivity.this, err + more, Toast.LENGTH_LONG).show();
+                            Toast.makeText(ChatActivity.this, LanguageManager.tr(ChatActivity.this, err + more) , Toast.LENGTH_LONG).show();
                         }
                         if (done > 0) fetchNowForced();
                     }

@@ -21,7 +21,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,7 +35,7 @@ import java.util.Map;
  * then a result screen with an animated score ring. The server picks the questions' order,
  * reveals each right answer only after the student answered, and decides pass or fail.
  */
-public class QuizActivity extends AppCompatActivity {
+public class QuizActivity extends MkActivity {
 
     public static final String EXTRA_QUIZ_ID = "quiz_id";
     public static final String EXTRA_TITLE = "quiz_title";
@@ -79,7 +78,7 @@ public class QuizActivity extends AppCompatActivity {
             if (left <= 0) {
                 tvTimer.setText("\u23F1 0:00");
                 endAtMs = 0;
-                Toast.makeText(QuizActivity.this, "Time is up!", Toast.LENGTH_LONG).show();
+                Toast.makeText(QuizActivity.this, LanguageManager.tr(QuizActivity.this, "Time is up!"), Toast.LENGTH_LONG).show();
                 finishQuiz();
                 return;
             }
@@ -187,8 +186,8 @@ public class QuizActivity extends AppCompatActivity {
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_course));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, dp(8));
-        blp.topMargin = dp(8);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, dp(6));
+        blp.topMargin = dp(10);
         stepper.addView(bar, blp);
         col.addView(stepper, new LinearLayout.LayoutParams(-1, -2));
 
@@ -330,8 +329,9 @@ public class QuizActivity extends AppCompatActivity {
         // question card
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card);
-        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setBackgroundResource(R.drawable.bg_course_card);
+        card.setElevation(dp(3));
+        card.setPadding(dp(22), dp(22), dp(22), dp(22));
         TextView tq = new TextView(this);
         tq.setText(q.optString("q"));
         tq.setTextColor(getResources().getColor(R.color.text_dark));
@@ -413,10 +413,11 @@ public class QuizActivity extends AppCompatActivity {
 
     private void paintOption(View row, int stroke, int fill) {
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(16));
+        g.setCornerRadius(dp(20));
         g.setColor(fill);
         g.setStroke(dp(2), stroke);
         row.setBackgroundDrawable(g);
+        row.setElevation(dp(1));
     }
 
     private void selectOption(int pos) {
@@ -424,6 +425,11 @@ public class QuizActivity extends AppCompatActivity {
         for (int i = 0; i < optionRows.size(); i++) {
             boolean on = i == pos;
             paintOption(optionRows.get(i), on ? BLUE : LINE, on ? BLUE_SOFT : Color.WHITE);
+            TextView mk = (TextView) optionRows.get(i).findViewWithTag("mark");
+            if (mk != null) {
+                mk.setText(on ? "\u2713" : "");
+                mk.setTextColor(BLUE);
+            }
         }
         optionRows.get(pos).performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         setMainEnabled(true);
@@ -464,14 +470,14 @@ public class QuizActivity extends AppCompatActivity {
                         public void run() {
                             if (isFinishing()) return;
                             if (e.code == 410) {
-                                Toast.makeText(QuizActivity.this, "Time is up!", Toast.LENGTH_LONG).show();
+                                Toast.makeText(QuizActivity.this, LanguageManager.tr(QuizActivity.this, "Time is up!"), Toast.LENGTH_LONG).show();
                                 finishQuiz();
                                 return;
                             }
                             busy = false;
                             btnMain.setText(examMode ? "Confirm and continue" : "Check answer");
                             setMainEnabled(true);
-                            Toast.makeText(QuizActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(QuizActivity.this, LanguageManager.tr(QuizActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -873,7 +879,7 @@ public class QuizActivity extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Quit this quiz?")
                 .setMessage(endAtMs > 0 || examMode
                         ? "Leaving now ends this attempt and it counts as one of your attempts."

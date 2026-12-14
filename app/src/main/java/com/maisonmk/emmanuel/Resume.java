@@ -46,6 +46,15 @@ public final class Resume {
         e.apply();
     }
 
+    /** Jump to an exact moment (a saved note), even a very early one. */
+    public static void setVideo(Context c, String url, int posMs) {
+        if (url == null || url.length() == 0) return;
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (posMs <= 0) e.remove(key(c, "v", url));
+        else e.putInt(key(c, "v", url), posMs);
+        e.apply();
+    }
+
     public static void clearVideo(Context c, String url) {
         if (url != null) prefs(c).edit().remove(key(c, "v", url)).apply();
     }

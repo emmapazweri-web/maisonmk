@@ -17,7 +17,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -28,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Admin only: create or edit a quiz (lesson quiz or final test), by hand or drafted by the AI. */
-public class QuizEditorActivity extends AppCompatActivity {
+public class QuizEditorActivity extends MkActivity {
 
     public static final String EXTRA_COURSE_ID = "course_id";
     public static final String EXTRA_COURSE_TITLE = "course_title";
@@ -458,7 +457,7 @@ public class QuizEditorActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(QuizEditorActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(QuizEditorActivity.this, LanguageManager.tr(QuizEditorActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                             finish();
                         }
                     });
@@ -554,7 +553,7 @@ public class QuizEditorActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(QuizEditorActivity.this, "Quiz saved \u2713", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(QuizEditorActivity.this, LanguageManager.tr(QuizEditorActivity.this, "Quiz saved \u2713"), Toast.LENGTH_SHORT).show();
                             setResult(RESULT_OK);
                             finish();
                         }
@@ -574,7 +573,7 @@ public class QuizEditorActivity extends AppCompatActivity {
     }
 
     private void confirmDelete() {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Delete this quiz?")
                 .setMessage("The questions and every student's results for this quiz will be removed.")
                 .setNegativeButton("Cancel", null)
@@ -633,7 +632,7 @@ public class QuizEditorActivity extends AppCompatActivity {
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, -2);
         glp.topMargin = dp(12);
         box.addView(group, glp);
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Draft with AI")
                 .setView(box)
                 .setNegativeButton("Cancel", null)
@@ -692,7 +691,7 @@ public class QuizEditorActivity extends AppCompatActivity {
     }
 
     private void toast(String m) {
-        Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+        Toast.makeText(this, LanguageManager.tr(this, m) , Toast.LENGTH_LONG).show();
     }
 
     private int dp(int v) {

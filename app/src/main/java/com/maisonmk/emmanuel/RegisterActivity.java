@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -20,7 +19,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RegisterActivity extends AppCompatActivity {
+public class RegisterActivity extends MkActivity {
 
     private EditText etName;
     private EditText etEmail;
@@ -43,6 +42,11 @@ public class RegisterActivity extends AppCompatActivity {
         etConfirm = (EditText) findViewById(R.id.etConfirm);
         btnRegister = (Button) findViewById(R.id.btnRegister);
         TextView tvGoLogin = (TextView) findViewById(R.id.tvGoLogin);
+        TextView tvLanguage = (TextView) findViewById(R.id.tvLanguage);
+        tvLanguage.setText(LanguageManager.languageButtonLabel(this));
+        tvLanguage.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { LanguageManager.showLanguagePicker(RegisterActivity.this); }
+        });
 
         setupAgreement((TextView) findViewById(R.id.tvAgree));
 
@@ -64,10 +68,19 @@ public class RegisterActivity extends AppCompatActivity {
     /** "By registering you agree to the Terms of Service and the Privacy Policy" with two links. */
     private void setupAgreement(TextView tv) {
         String pre = "By registering you agree to the ";
-        String terms = "Terms of Service";
         String mid = " and the ";
-        String privacy = "Privacy Policy";
-        SpannableString s = new SpannableString(pre + terms + mid + privacy + ".");
+        String end = ".";
+        String terms = LanguageManager.tr(this, "Terms of Service");
+        String privacy = LanguageManager.tr(this, "Privacy Policy");
+        String language = LanguageManager.getLanguage(this);
+        if ("fr".equals(language)) {
+            pre = "En vous inscrivant, vous acceptez les "; mid = " et la ";
+        } else if ("sw".equals(language)) {
+            pre = "Kwa kujisajili, unakubali "; mid = " na ";
+        } else if ("rn".equals(language)) {
+            pre = "Mu kwiyandikisha, wemera "; mid = " hamwe n'";
+        }
+        SpannableString s = new SpannableString(pre + terms + mid + privacy + end);
 
         int a = pre.length();
         int b = a + terms.length();
@@ -104,19 +117,19 @@ public class RegisterActivity extends AppCompatActivity {
         String confirm = etConfirm.getText().toString();
 
         if (name.length() < 2) {
-            etName.setError("Enter your full name");
+            etName.setError(LanguageManager.tr(this, "Enter your full name"));
             return;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Enter a valid email");
+            etEmail.setError(LanguageManager.tr(this, "Enter a valid email"));
             return;
         }
         if (password.length() < 6) {
-            etPassword.setError("At least 6 characters");
+            etPassword.setError(LanguageManager.tr(this, "At least 6 characters"));
             return;
         }
         if (!password.equals(confirm)) {
-            etConfirm.setError("Passwords do not match");
+            etConfirm.setError(LanguageManager.tr(this, "Passwords do not match"));
             return;
         }
 
@@ -135,8 +148,7 @@ public class RegisterActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(RegisterActivity.this,
-                                    "Welcome to Maison MK!", Toast.LENGTH_LONG).show();
+                            Toast.makeText(RegisterActivity.this, LanguageManager.tr(RegisterActivity.this, "Welcome to Maison MK!"), Toast.LENGTH_LONG).show();
                             Intent i = new Intent(RegisterActivity.this, DashboardActivity.class);
                             i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(i);
@@ -157,7 +169,7 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public void run() {
                 setBusy(false);
-                Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_LONG).show();
+                Toast.makeText(RegisterActivity.this, LanguageManager.tr(RegisterActivity.this, message) , Toast.LENGTH_LONG).show();
             }
         });
     }

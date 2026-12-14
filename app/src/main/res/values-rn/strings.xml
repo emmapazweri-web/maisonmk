@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Maison MK</string>
+    <string name="tagline">Iga ubumenyi bwo kuba umunyamabanga kuri internet</string>
+    <string name="login_title">Turakugarukiye neza</string>
+    <string name="register_title">Fungura konti yawe</string>
+    <string name="hint_name">Amazina yose</string>
+    <string name="hint_email">Aderesi ya imeri</string>
+    <string name="hint_password">Ijambobanga</string>
+    <string name="hint_confirm">Subiramwo ijambobanga</string>
+    <string name="btn_login">Kwinjira</string>
+    <string name="btn_register">Kwiyandikisha</string>
+    <string name="link_to_register">Nta konti ufise? Iyandikishe</string>
+    <string name="link_to_login">Wamaze kwiyandikisha? Injira</string>
+    <string name="btn_logout">Gusohoka</string>
+    <string name="language">Ururimi</string>
+    <string name="choose_language">Hitamwo ururimi rwawe</string>
+    <string name="settings">Amagenamiterere</string>
+    <string name="account">KONTI</string>
+    <string name="edit_profile">Hindura umwirondoro</string>
+    <string name="payment_history">Amateka y’amahera yishuwe</string>
+    <string name="certificates">Impamyabushobozi zanje</string>
+    <string name="help_feedback">UBUFASHA N’IVYIYUMVIRO</string>
+    <string name="report_bug">Menyesha ikibazo</string>
+    <string name="legal">AMATEGEKO</string>
+    <string name="privacy">Amategeko y’ibanga</string>
+    <string name="terms">Amategeko yo gukoresha</string>
+    <string name="study">INYIGISHO</string>
+    <string name="storage">UBUBIKO</string>
+    <string name="about">IVYEREKEYE</string>
+    <string name="back">‹ Subira inyuma</string>
+</resources>

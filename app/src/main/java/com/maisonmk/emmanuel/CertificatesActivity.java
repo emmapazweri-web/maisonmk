@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -15,7 +14,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Lists official completion certificates and opens/shares them. */
-public class CertificatesActivity extends AppCompatActivity {
+public class CertificatesActivity extends MkActivity {
 
     private Session session;
     private LinearLayout list;
@@ -147,7 +146,7 @@ public class CertificatesActivity extends AppCompatActivity {
         // Authenticated download via ApiClient into cache then view
         final int id = c.optInt("id", 0);
         final String token = session.token();
-        Toast.makeText(this, "Opening…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, LanguageManager.tr(this, "Opening…"), Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -166,7 +165,7 @@ public class CertificatesActivity extends AppCompatActivity {
                             try {
                                 startActivity(i);
                             } catch (Exception e) {
-                                Toast.makeText(CertificatesActivity.this, "No app to open image", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(CertificatesActivity.this, LanguageManager.tr(CertificatesActivity.this, "No app to open image"), Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -174,8 +173,7 @@ public class CertificatesActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(CertificatesActivity.this,
-                                    e.getMessage() != null ? e.getMessage() : "Download failed",
+                            Toast.makeText(CertificatesActivity.this, LanguageManager.tr(CertificatesActivity.this, e.getMessage() != null ? e.getMessage() : "Download failed") ,
                                     Toast.LENGTH_LONG).show();
                         }
                     });
@@ -188,7 +186,7 @@ public class CertificatesActivity extends AppCompatActivity {
         final int id = c.optInt("id", 0);
         final String token = session.token();
         final String number = c.optString("cert_number", "");
-        Toast.makeText(this, "Preparing…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, LanguageManager.tr(this, "Preparing…"), Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -214,8 +212,7 @@ public class CertificatesActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(CertificatesActivity.this,
-                                    e.getMessage() != null ? e.getMessage() : "Share failed",
+                            Toast.makeText(CertificatesActivity.this, LanguageManager.tr(CertificatesActivity.this, e.getMessage() != null ? e.getMessage() : "Share failed") ,
                                     Toast.LENGTH_LONG).show();
                         }
                     });

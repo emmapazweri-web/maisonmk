@@ -9,6 +9,8 @@
         android:targetSdkVersion="28" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Daily study reminder: re-plan it after the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Offline downloads: know if the phone is on mobile data, and keep a long download running. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -98,6 +100,19 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".CourseActivity" />
         <activity android:name=".QuizActivity" />
+        <activity
+            android:name=".NotesActivity" />
+        <activity android:name=".NotificationsActivity" />
+        <activity
+            android:name=".AiStudioActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".QuizEditorActivity"
             android:windowSoftInputMode="adjustResize" />

@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -25,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Admin only: publish a new video lesson (file from the phone, or a direct link). */
-public class AddVideoActivity extends AppCompatActivity {
+public class AddVideoActivity extends MkActivity {
 
     private static final int REQ_PICK = 21;
 
@@ -55,7 +54,7 @@ public class AddVideoActivity extends AppCompatActivity {
 
         session = new Session(this);
         if (!session.isLoggedIn() || !session.isAdmin()) {
-            Toast.makeText(this, "Only the administrator can add videos.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Only the administrator can add videos."), Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -88,8 +87,7 @@ public class AddVideoActivity extends AppCompatActivity {
                 try {
                     startActivityForResult(Intent.createChooser(i, "Choose a video"), REQ_PICK);
                 } catch (Exception e) {
-                    Toast.makeText(AddVideoActivity.this,
-                            "No app found to pick a video.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddVideoActivity.this, LanguageManager.tr(AddVideoActivity.this, "No app found to pick a video."), Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -171,15 +169,15 @@ public class AddVideoActivity extends AppCompatActivity {
         final String link = etLink.getText().toString().trim();
 
         if (title.length() < 2) {
-            etTitle.setError("Enter a title");
+            etTitle.setError(LanguageManager.tr(this, "Enter a title"));
             return;
         }
         if (pickedUri == null && link.length() == 0) {
-            Toast.makeText(this, "Choose a video or paste a link.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Choose a video or paste a link."), Toast.LENGTH_LONG).show();
             return;
         }
         if (pickedUri == null && !link.toLowerCase(Locale.US).startsWith("http")) {
-            etLink.setError("The link must start with https://");
+            etLink.setError(LanguageManager.tr(this, "The link must start with https://"));
             return;
         }
 
@@ -224,8 +222,7 @@ public class AddVideoActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(AddVideoActivity.this,
-                                    "Video published. Students can watch it now.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(AddVideoActivity.this, LanguageManager.tr(AddVideoActivity.this, "Video published. Students can watch it now."), Toast.LENGTH_LONG).show();
                             busy = false;
                             finish();
                         }
@@ -245,7 +242,7 @@ public class AddVideoActivity extends AppCompatActivity {
             public void run() {
                 setBusy(false);
                 if (message != null) {
-                    Toast.makeText(AddVideoActivity.this, message, Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddVideoActivity.this, LanguageManager.tr(AddVideoActivity.this, message) , Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -275,7 +272,7 @@ public class AddVideoActivity extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Cancel upload?")
                 .setMessage("The video will not be published.")
                 .setPositiveButton("Cancel upload", new DialogInterface.OnClickListener() {

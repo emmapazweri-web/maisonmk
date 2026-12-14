@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Typeface;
@@ -25,7 +24,7 @@ import java.util.HashMap;
 import java.util.Locale;
 
 /** Comments and likes of one video lesson. */
-public class CommentsActivity extends AppCompatActivity {
+public class CommentsActivity extends MkActivity {
 
     public static final String EXTRA_VIDEO_ID = "video_id";
     public static final String EXTRA_TITLE = "title";
@@ -184,8 +183,7 @@ public class CommentsActivity extends AppCompatActivity {
                         public void run() {
                             if (isFinishing()) return;
                             if (e.code == 401) {
-                                Toast.makeText(CommentsActivity.this,
-                                        "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(CommentsActivity.this, LanguageManager.tr(CommentsActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                                 finish();
                             } else {
                                 showError(e.getMessage());
@@ -206,7 +204,7 @@ public class CommentsActivity extends AppCompatActivity {
 
     private void showError(String text) {
         if (!firstLoad) {
-            Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, text) , Toast.LENGTH_LONG).show();
             return;
         }
         loadingBox.setVisibility(View.GONE);
@@ -522,7 +520,7 @@ public class CommentsActivity extends AppCompatActivity {
                     @Override
                     public void run() {
                         if (isFinishing()) return;
-                        if (err != null) Toast.makeText(CommentsActivity.this, err, Toast.LENGTH_LONG).show();
+                        if (err != null) Toast.makeText(CommentsActivity.this, LanguageManager.tr(CommentsActivity.this, err) , Toast.LENGTH_LONG).show();
                         load(false);
                     }
                 });
@@ -586,7 +584,7 @@ public class CommentsActivity extends AppCompatActivity {
                         } else {
                             liked = oldLiked;
                             likes = oldLikes;
-                            Toast.makeText(CommentsActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(CommentsActivity.this, LanguageManager.tr(CommentsActivity.this, err) , Toast.LENGTH_LONG).show();
                         }
                         bindLike();
                     }
@@ -601,7 +599,7 @@ public class CommentsActivity extends AppCompatActivity {
         if (sending) return;
         final String text = etComment.getText().toString().trim();
         if (text.length() == 0) {
-            Toast.makeText(this, "Please write a message first.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Please write a message first."), Toast.LENGTH_SHORT).show();
             return;
         }
         sending = true;
@@ -633,7 +631,7 @@ public class CommentsActivity extends AppCompatActivity {
                         btnSend.setEnabled(true);
                         if (isFinishing()) return;
                         if (err != null) {
-                            Toast.makeText(CommentsActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(CommentsActivity.this, LanguageManager.tr(CommentsActivity.this, err) , Toast.LENGTH_LONG).show();
                             return;
                         }
                         etComment.setText("");
@@ -651,7 +649,7 @@ public class CommentsActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(final int commentId) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Delete this message and the replies under it?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
@@ -684,7 +682,7 @@ public class CommentsActivity extends AppCompatActivity {
                     public void run() {
                         if (isFinishing()) return;
                         if (err != null) {
-                            Toast.makeText(CommentsActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(CommentsActivity.this, LanguageManager.tr(CommentsActivity.this, err) , Toast.LENGTH_LONG).show();
                         }
                         load(false);
                     }

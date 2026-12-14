@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -33,7 +32,7 @@ import java.util.HashMap;
  * The Chat home: the first time it asks the person to choose a username, then it lists the
  * conversations and lets them start a new one by typing a friend's username.
  */
-public class ChatListActivity extends AppCompatActivity {
+public class ChatListActivity extends MkActivity {
 
     private static final int POLL_MS = 6000;
 
@@ -198,8 +197,7 @@ public class ChatListActivity extends AppCompatActivity {
                             loading = false;
                             if (isFinishing()) return;
                             if (e.code == 401) {
-                                Toast.makeText(ChatListActivity.this,
-                                        "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(ChatListActivity.this, LanguageManager.tr(ChatListActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                                 finish();
                             } else if (firstLoad) {
                                 showError(e.getMessage());
@@ -514,7 +512,7 @@ public class ChatListActivity extends AppCompatActivity {
         err.setPadding(0, dp(6), 0, dp(6));
         box.addView(err);
 
-        friendDialog = new AlertDialog.Builder(this)
+        friendDialog = new LanguageManager.Builder(this)
                 .setTitle("New chat")
                 .setView(box)
                 .setPositiveButton("Start chat", null)

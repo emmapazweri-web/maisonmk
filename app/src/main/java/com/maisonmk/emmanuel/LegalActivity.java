@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -14,7 +13,7 @@ import android.widget.TextView;
  * It does not need a login, so it can be opened from the Register screen too.
  * Start it with EXTRA_PAGE = PAGE_PRIVACY or PAGE_TERMS to choose the first tab.
  */
-public class LegalActivity extends AppCompatActivity {
+public class LegalActivity extends MkActivity {
 
     public static final String EXTRA_PAGE = "page";
     public static final String PAGE_PRIVACY = "privacy";
@@ -109,7 +108,7 @@ public class LegalActivity extends AppCompatActivity {
 
     private TextView make(CharSequence text, int sp, int colorRes, boolean bold) {
         TextView t = new TextView(this);
-        t.setText(text);
+        t.setText(LanguageManager.tr(this, text));
         t.setTextSize(sp);
         t.setTextColor(getResources().getColor(colorRes));
         if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);

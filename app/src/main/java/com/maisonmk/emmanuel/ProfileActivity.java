@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -17,7 +16,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ProfileActivity extends AppCompatActivity {
+public class ProfileActivity extends MkActivity {
 
     private static final int PICK_IMAGE = 101;
 
@@ -129,7 +128,7 @@ public class ProfileActivity extends AppCompatActivity {
                         public void run() {
                             ivAvatar.setImageBitmap(ImageUtil.circle(bmp));
                             setBusy(false);
-                            Toast.makeText(ProfileActivity.this, "Photo updated", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(ProfileActivity.this, LanguageManager.tr(ProfileActivity.this, "Photo updated"), Toast.LENGTH_SHORT).show();
                         }
                     });
                 } catch (final ApiClient.ApiException e) {
@@ -144,7 +143,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void saveProfile() {
         String name = etName.getText().toString().trim();
         if (name.length() < 2) {
-            etName.setError("Enter your full name");
+            etName.setError(LanguageManager.tr(this, "Enter your full name"));
             return;
         }
 
@@ -166,7 +165,7 @@ public class ProfileActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(ProfileActivity.this, "Profile saved", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(ProfileActivity.this, LanguageManager.tr(ProfileActivity.this, "Profile saved"), Toast.LENGTH_SHORT).show();
                             finish();
                         }
                     });
@@ -184,7 +183,7 @@ public class ProfileActivity extends AppCompatActivity {
             @Override
             public void run() {
                 setBusy(false);
-                Toast.makeText(ProfileActivity.this, message, Toast.LENGTH_LONG).show();
+                Toast.makeText(ProfileActivity.this, LanguageManager.tr(ProfileActivity.this, message) , Toast.LENGTH_LONG).show();
             }
         });
     }

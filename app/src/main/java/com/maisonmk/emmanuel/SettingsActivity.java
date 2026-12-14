@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
@@ -14,7 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /** Settings: account, contact the developers, report a bug, storage, about, log out. */
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends MkActivity {
 
     /** The developers' addresses. Used here and by the bug report. */
     public static final String[] DEV_EMAILS = {
@@ -44,6 +43,20 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.rowLanguage).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                new LanguageManager.Builder(SettingsActivity.this)
+                    .setTitle(R.string.choose_language)
+                    .setSingleChoiceItems(LanguageManager.NAMES, languageIndex(), new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface dialog, int which) {
+                            LanguageManager.setLanguage(SettingsActivity.this, LanguageManager.CODES[which]);
+                            dialog.dismiss();
+                            recreate();
+                        }
+                    }).setNegativeButton(android.R.string.cancel, null).show();
+            }
+        });
+
         findViewById(R.id.rowEditProfile).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -62,6 +75,35 @@ public class SettingsActivity extends AppCompatActivity {
                 startActivity(new Intent(SettingsActivity.this, CertificatesActivity.class));
             }
         });
+
+        findViewById(R.id.rowNotes).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, NotesActivity.class));
+            }
+        });
+        findViewById(R.id.rowReminder).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Reminder.set(SettingsActivity.this, !Reminder.isEnabled(SettingsActivity.this),
+                        Reminder.hour(SettingsActivity.this), Reminder.minute(SettingsActivity.this));
+                showReminder();
+            }
+        });
+        findViewById(R.id.rowReminderTime).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new android.app.TimePickerDialog(SettingsActivity.this,
+                        new android.app.TimePickerDialog.OnTimeSetListener() {
+                            @Override
+                            public void onTimeSet(android.widget.TimePicker p, int h, int m) {
+                                Reminder.set(SettingsActivity.this, true, h, m);
+                                showReminder();
+                            }
+                        }, Reminder.hour(SettingsActivity.this), Reminder.minute(SettingsActivity.this), true).show();
+            }
+        });
+        showReminder();
 
         findViewById(R.id.rowDownloads).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -121,8 +163,7 @@ public class SettingsActivity extends AppCompatActivity {
                 if (pdfs != null) {
                     for (int i = 0; i < pdfs.length; i++) pdfs[i].delete();
                 }
-                Toast.makeText(SettingsActivity.this,
-                        "Saved course list and downloaded PDFs cleared. They will reload from the server.",
+                Toast.makeText(SettingsActivity.this, LanguageManager.tr(SettingsActivity.this, "Saved course list and downloaded PDFs cleared. They will reload from the server."),
                         Toast.LENGTH_LONG).show();
             }
         });
@@ -136,7 +177,7 @@ public class SettingsActivity extends AppCompatActivity {
                 });
 
         ((TextView) findViewById(R.id.tvVersion)).setText(
-                getString(R.string.app_name) + "  -  version " + versionName());
+                getString(R.string.app_name) + "  -  " + LanguageManager.tr(this, "version") + " " + versionName());
     }
 
     @Override
@@ -147,10 +188,30 @@ public class SettingsActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvAccountEmail)).setText(session.email());
     }
 
+    private int languageIndex() {
+        String code = LanguageManager.getLanguage(this);
+        for (int i = 0; i < LanguageManager.CODES.length; i++) if (LanguageManager.CODES[i].equals(code)) return i;
+        return 0;
+    }
+
+    private void showReminder() {
+        boolean on = Reminder.isEnabled(this);
+        ((TextView) findViewById(R.id.rowReminder)).setText(
+                LanguageManager.tr(this, "🔔  Daily study reminder: ")
+                        + LanguageManager.tr(this, on ? "ON" : "OFF") + " "
+                        + LanguageManager.tr(this, "(tap to change)"));
+        TextView t = (TextView) findViewById(R.id.rowReminderTime);
+        t.setText(LanguageManager.tr(this, "⏰  Remind me at ")
+                + String.format(java.util.Locale.US, "%02d:%02d", Reminder.hour(this), Reminder.minute(this))
+                + " " + LanguageManager.tr(this, "(tap to change)"));
+        t.setAlpha(on ? 1f : 0.5f);
+    }
+
     private void showWifiOnly() {
-        ((TextView) findViewById(R.id.rowWifiOnly)).setText(session.wifiOnlyDownloads()
-                ? "Ask before downloading on mobile data: ON (tap to change)"
-                : "Ask before downloading on mobile data: OFF (tap to change)");
+        ((TextView) findViewById(R.id.rowWifiOnly)).setText(
+                LanguageManager.tr(this, "Ask before downloading on mobile data: ")
+                        + LanguageManager.tr(this, session.wifiOnlyDownloads() ? "ON" : "OFF")
+                        + " " + LanguageManager.tr(this, "(tap to change)"));
     }
 
     private void openLegal(String page) {
@@ -174,12 +235,12 @@ public class SettingsActivity extends AppCompatActivity {
         try {
             startActivity(i);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No email app found on this phone.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No email app found on this phone."), Toast.LENGTH_LONG).show();
         }
     }
 
     private void confirmLogout() {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Log out of Maison MK?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Log out", new DialogInterface.OnClickListener() {

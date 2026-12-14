@@ -1,7 +1,6 @@
 package com.maisonmk.emmanuel;
 
 import android.app.Activity;
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -19,7 +18,7 @@ import java.util.Map;
 /**
  * Premium activation via Lumicash (BitLibera): request OTP, pay 150,000 BIF, auto-activate.
  */
-public class PremiumActivity extends AppCompatActivity {
+public class PremiumActivity extends MkActivity {
 
     public static final String EXTRA_NAME = "name";
 
@@ -88,8 +87,7 @@ public class PremiumActivity extends AppCompatActivity {
                         i.putExtra(Intent.EXTRA_SUBJECT, "Maison MK - payment issue");
                         startActivity(i);
                     } catch (Exception e) {
-                        Toast.makeText(PremiumActivity.this,
-                                "Contact: maisonmk@maisonmk.online", Toast.LENGTH_LONG).show();
+                        Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, "Contact: maisonmk@maisonmk.online"), Toast.LENGTH_LONG).show();
                     }
                 }
             });
@@ -215,7 +213,7 @@ public class PremiumActivity extends AppCompatActivity {
         final String phone = etPhone.getText().toString().trim();
         if (phone.length() < 8) {
             Anim.shake(etPhone);
-            Toast.makeText(this, "Enter your Lumicash number", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Enter your Lumicash number"), Toast.LENGTH_SHORT).show();
             return;
         }
         setBusy(true);
@@ -238,16 +236,14 @@ public class PremiumActivity extends AppCompatActivity {
                             }
                             if (!r.optBoolean("ok", false)) {
                                 status(r.optString("message", "Could not send code."), 0xFFB8222F);
-                                Toast.makeText(PremiumActivity.this,
-                                        r.optString("message", "Failed"), Toast.LENGTH_LONG).show();
+                                Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, r.optString("message", "Failed")) , Toast.LENGTH_LONG).show();
                                 return;
                             }
                             otpRequestId = r.optString("otp_request_id", "");
                             lastPhone = r.optString("phone", phone);
                             status("Code sent. Enter it below, then pay.", 0xFF23409A);
                             etOtp.requestFocus();
-                            Toast.makeText(PremiumActivity.this,
-                                    "Code sent to your phone", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, "Code sent to your phone"), Toast.LENGTH_SHORT).show();
                         }
                     });
                 } catch (final Exception e) {
@@ -257,7 +253,7 @@ public class PremiumActivity extends AppCompatActivity {
                             setBusy(false);
                             String msg = e.getMessage() != null ? e.getMessage() : "Network error";
                             status(msg, 0xFFB8222F);
-                            Toast.makeText(PremiumActivity.this, msg, Toast.LENGTH_LONG).show();
+                            Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, msg) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -270,12 +266,12 @@ public class PremiumActivity extends AppCompatActivity {
         final String otp = etOtp.getText().toString().trim();
         if (otpRequestId.length() == 0) {
             Anim.shake(btnSendCode);
-            Toast.makeText(this, "Request a code first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Request a code first"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (otp.length() < 4) {
             Anim.shake(etOtp);
-            Toast.makeText(this, "Enter the SMS code", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Enter the SMS code"), Toast.LENGTH_SHORT).show();
             return;
         }
         setBusy(true);
@@ -327,7 +323,7 @@ public class PremiumActivity extends AppCompatActivity {
                             }
                             String msg = r.optString("message", "Payment failed.");
                             status(msg, 0xFFB8222F);
-                            Toast.makeText(PremiumActivity.this, msg, Toast.LENGTH_LONG).show();
+                            Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, msg) , Toast.LENGTH_LONG).show();
                         }
                     });
                 } catch (final Exception e) {
@@ -338,7 +334,7 @@ public class PremiumActivity extends AppCompatActivity {
                             String msg = e.getMessage() != null ? e.getMessage() : "Network error";
                             // ApiClient may put server message in exception
                             status(msg, 0xFFB8222F);
-                            Toast.makeText(PremiumActivity.this, msg, Toast.LENGTH_LONG).show();
+                            Toast.makeText(PremiumActivity.this, LanguageManager.tr(PremiumActivity.this, msg) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -387,7 +383,7 @@ public class PremiumActivity extends AppCompatActivity {
         status(msg, 0xFF218765);
         btnSendCode.setEnabled(false);
         btnPayActivate.setEnabled(false);
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        Toast.makeText(this, LanguageManager.tr(this, msg) , Toast.LENGTH_LONG).show();
         // Let caller refresh; go back after a short moment
         tvStatus.postDelayed(new Runnable() {
             @Override

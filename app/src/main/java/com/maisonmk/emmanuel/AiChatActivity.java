@@ -22,7 +22,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,7 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /** "Maison AI": a study assistant. The question goes to our server, which asks the AI service. */
-public class AiChatActivity extends AppCompatActivity {
+public class AiChatActivity extends MkActivity {
 
     private static final int MAX_SENT = 12;      // messages sent to the server each time
     private static final int MAX_KEPT = 40;      // messages kept on the phone
@@ -247,8 +246,7 @@ public class AiChatActivity extends AppCompatActivity {
                         tvStatus.setText("Online");
                         hideTyping();
                         if (exp) {
-                            Toast.makeText(AiChatActivity.this,
-                                    "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(AiChatActivity.this, LanguageManager.tr(AiChatActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                             finish();
                             return;
                         }
@@ -296,7 +294,7 @@ public class AiChatActivity extends AppCompatActivity {
             @Override
             public boolean onLongClick(View v) {
                 copy(text);
-                Toast.makeText(AiChatActivity.this, "Copied", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AiChatActivity.this, LanguageManager.tr(AiChatActivity.this, "Copied"), Toast.LENGTH_SHORT).show();
                 return true;
             }
         });

@@ -32,6 +32,13 @@
             android:textSize="24sp"
             android:fontFamily="sans-serif-medium" />
 
+        <TextView
+            android:id="@+id/rowLanguage"
+            style="@style/SettingsRow"
+            android:layout_marginBottom="14dp"
+            android:text="🌐  Language / Langue / Lugha / Ururimi"
+            android:textColor="@color/primary" />
+
         <!-- ACCOUNT -->
         <TextView
             style="@style/SectionLabel"
@@ -154,6 +161,32 @@
         </LinearLayout>
 
         <!-- STORAGE -->
+        <TextView
+            style="@style/SectionLabel"
+            android:text="STUDY" />
+
+        <LinearLayout
+            style="@style/SettingsCard"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/rowNotes"
+                style="@style/SettingsRow"
+                android:text="&#128278;  My notes and bookmarks" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowReminder"
+                style="@style/SettingsRow" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowReminderTime"
+                style="@style/SettingsRow" />
+        </LinearLayout>
+
         <TextView
             style="@style/SectionLabel"
             android:text="STORAGE" />

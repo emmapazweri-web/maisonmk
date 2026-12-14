@@ -41,6 +41,15 @@
             android:fontFamily="sans-serif-medium" />
 
         <TextView
+            android:id="@+id/tvPdfBookmark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="&#128278;"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+        <TextView
             android:id="@+id/tvPdfShare"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -30,7 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /** The library: PDF books to read, and a button to ask for a physical copy. */
-public class LibraryActivity extends AppCompatActivity {
+public class LibraryActivity extends MkActivity {
 
     private Session session;
     private LinearLayout list;
@@ -150,7 +149,7 @@ public class LibraryActivity extends AppCompatActivity {
                     messageBox.findViewById(R.id.btnRetry).setVisibility(View.VISIBLE);
                     show(false, true, msg + "\nTap to try again.");
                 }
-                else Toast.makeText(LibraryActivity.this, msg, Toast.LENGTH_LONG).show();
+                else Toast.makeText(LibraryActivity.this, LanguageManager.tr(LibraryActivity.this, msg) , Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -378,7 +377,7 @@ public class LibraryActivity extends AppCompatActivity {
             i.putExtra(PdfViewerActivity.EXTRA_TITLE, title);
             startActivity(i);
         } else {
-            Toast.makeText(this, "This Android version can't show PDFs inside the app. "
+            Toast.makeText(this, LanguageManager.tr(this, "This Android version can't show PDFs inside the app. ")
                     + "Opening it with another app.", Toast.LENGTH_LONG).show();
             PdfViewerActivity.openElsewhere(this, url);
         }
@@ -408,7 +407,7 @@ public class LibraryActivity extends AppCompatActivity {
         etNote.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         form.addView(etNote);
 
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Physical copy")
                 .setMessage("\"" + title + "\"\nWe will contact you to confirm the order.")
                 .setView(form)
@@ -449,7 +448,7 @@ public class LibraryActivity extends AppCompatActivity {
                     public void run() {
                         if (isFinishing()) return;
                         if (book != null) replaceBook(book);
-                        Toast.makeText(LibraryActivity.this, shown, Toast.LENGTH_LONG).show();
+                        Toast.makeText(LibraryActivity.this, LanguageManager.tr(LibraryActivity.this, shown) , Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -478,7 +477,7 @@ public class LibraryActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(LibraryActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(LibraryActivity.this, LanguageManager.tr(LibraryActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -498,7 +497,7 @@ public class LibraryActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(final int id, String title) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Delete book?")
                 .setMessage("\"" + title + "\" and its physical copy requests will be removed.")
                 .setNegativeButton("Cancel", null)
@@ -537,7 +536,7 @@ public class LibraryActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(LibraryActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(LibraryActivity.this, LanguageManager.tr(LibraryActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }

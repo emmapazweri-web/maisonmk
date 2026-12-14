@@ -2,7 +2,6 @@ package com.maisonmk.emmanuel;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.media.MediaPlayer;
@@ -29,7 +28,7 @@ import java.util.Locale;
  * Plays one video lesson with its title and caption, a custom loading
  * animation and a playback progress bar (with a lighter "buffered" track).
  */
-public class PlayerActivity extends AppCompatActivity {
+public class PlayerActivity extends MkActivity {
 
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_TITLE = "title";
@@ -40,6 +39,14 @@ public class PlayerActivity extends AppCompatActivity {
     public static final String EXTRA_LIKED = "liked";
     public static final String EXTRA_LIKES = "likes";
     public static final String EXTRA_COMMENTS = "comments";
+    /** Optional: the course this video belongs to; watching 80% of it marks it done in the course. */
+    public static final String EXTRA_COURSE_ID = "course_id";
+    /** Optional: size of the video file in bytes (to check the free space before saving it offline). */
+    public static final String EXTRA_SIZE = "size";
+
+    private static final float WATCHED_FRACTION = 0.8f;
+    private int courseId = 0;
+    private boolean watchedMarked = false;
 
     private static final int SEEK_MAX = 1000;
     private static final long HIDE_DELAY = 3000;
@@ -109,15 +116,18 @@ public class PlayerActivity extends AppCompatActivity {
         String title = getIntent().getStringExtra(EXTRA_TITLE);
         String caption = getIntent().getStringExtra(EXTRA_CAPTION);
         String meta = getIntent().getStringExtra(EXTRA_META);
+        courseId = getIntent().getIntExtra(EXTRA_COURSE_ID, 0);
+        addBookmarkButton();
         if (url == null || url.length() == 0) {
             finish();
             return;
         }
         uri = Uri.parse(url);
         videoKey = url;
+        videoTitle = title == null ? "" : title;
         resumePos = Resume.video(this, url);      // continue where the student stopped last time
         if (resumePos > 0) {
-            Toast.makeText(this, "Continuing from " + Resume.clock(resumePos), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Continuing from ") + Resume.clock(resumePos), Toast.LENGTH_SHORT).show();
         }
         // A lesson saved for offline use plays from the phone (no data used, no buffering).
         if (Downloads.allowed(this) && Downloads.hasVideo(this, url)) {
@@ -154,6 +164,7 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         setupActions(title);
+        addDownloadButton(url, title, caption);
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -256,6 +267,7 @@ public class PlayerActivity extends AppCompatActivity {
             @Override
             public void onCompletion(MediaPlayer mp) {
                 completed = true;
+                markWatched();
                 resumePos = 0;
                 Resume.clearVideo(PlayerActivity.this, videoKey);
                 btnPlay.setPlaying(false);
@@ -316,6 +328,70 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * YouTube-style download button in the top bar. The video itself always plays online (streamed);
+     * this button only saves a private copy INSIDE the app for watching without internet.
+     * The copy lives in the app's own storage, so it never appears in the phone's gallery or file manager.
+     */
+    private void addDownloadButton(String url, String title, String caption) {
+        if (!OfflineSave.isDirectVideo(url)) return;          // web links (YouTube...) cannot be stored
+        View bar = findViewById(R.id.topBar);
+        if (!(bar instanceof android.widget.LinearLayout)) return;
+        float d = getResources().getDisplayMetrics().density;
+        DownloadIconView icon = new DownloadIconView(this);
+        android.widget.LinearLayout.LayoutParams lp =
+                new android.widget.LinearLayout.LayoutParams((int) (34 * d), (int) (34 * d));
+        lp.leftMargin = (int) (6 * d);
+        icon.setPadding((int) (4 * d), (int) (4 * d), (int) (4 * d), (int) (4 * d));
+        // placed just before the bookmark button, so the bar reads: back, title, download, bookmark
+        int at = Math.max(0, ((android.widget.LinearLayout) bar).getChildCount() - 1);
+        ((android.widget.LinearLayout) bar).addView(icon, at, lp);
+        OfflineSave.bindIcon(this, icon, Downloads.KIND_VIDEO, url, title == null ? "Video" : title,
+                caption, getIntent().getLongExtra(EXTRA_SIZE, 0));
+    }
+
+    /** A "save this moment" button in the top bar. */
+    private void addBookmarkButton() {
+        View bar = findViewById(R.id.topBar);
+        if (!(bar instanceof android.widget.LinearLayout)) return;
+        TextView bm = new TextView(this);
+        bm.setText("\uD83D\uDD16");
+        bm.setTextSize(20);
+        bm.setTextColor(0xFFFFFFFF);
+        bm.setPadding((int) (10 * getResources().getDisplayMetrics().density), 0,
+                (int) (6 * getResources().getDisplayMetrics().density), 0);
+        bm.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!prepared) return;
+                final int pos = videoView.getCurrentPosition();
+                if (videoView.isPlaying()) {
+                    videoView.pause();
+                    btnPlay.setPlaying(false);
+                }
+                Notes.prompt(PlayerActivity.this, "Save " + Resume.clock(pos), "", new Notes.OnText() {
+                    @Override
+                    public void done(String text) {
+                        Notes.add(PlayerActivity.this, Notes.VIDEO,
+                                videoTitle.length() > 0 ? videoTitle : "Video", videoKey, courseId, 0, pos, text);
+                        Toast.makeText(PlayerActivity.this, LanguageManager.tr(PlayerActivity.this, "Saved ") + Resume.clock(pos) + " to My notes",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+        ((android.widget.LinearLayout) bar).addView(bm);
+    }
+
+    /** The student watched most of the lesson: only now does it count as done in the course. */
+    private void markWatched() {
+        if (watchedMarked || courseId <= 0) return;
+        watchedMarked = true;
+        Session session = new Session(this);
+        session.setItemDone("c" + courseId, "v");
+        ProgressSync.push(session, courseId, "v");
+    }
+
     /** Moves the progress bar, the buffered track and the clock; shows the spinner if playback stalls. */
     private void updateProgress() {
         if (!prepared || userSeeking) return;
@@ -332,6 +408,7 @@ public class PlayerActivity extends AppCompatActivity {
             saveTicks = 0;
             Resume.saveVideo(this, videoKey, pos, duration);
         }
+        if (pos >= duration * WATCHED_FRACTION) markWatched();
 
         if (videoView.isPlaying()) {
             if (pos > 0 && pos != lastPos) {
@@ -502,7 +579,7 @@ public class PlayerActivity extends AppCompatActivity {
                         } else {
                             liked = oldLiked;
                             likes = oldLikes;
-                            Toast.makeText(PlayerActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(PlayerActivity.this, LanguageManager.tr(PlayerActivity.this, err) , Toast.LENGTH_LONG).show();
                         }
                         bindActions(false);
                     }

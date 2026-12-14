@@ -27,7 +27,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import java.io.File;
@@ -41,7 +40,7 @@ import java.util.concurrent.Executors;
  * Our own gallery: a grid of the phone's pictures (newest first), a camera tile, albums,
  * and several pictures can be ticked and sent together. Returns EXTRA_URIS (a list of strings).
  */
-public class ImagePickerActivity extends AppCompatActivity {
+public class ImagePickerActivity extends MkActivity {
 
     public static final String EXTRA_URIS = "uris";
     public static final int MAX_PICK = 6;
@@ -349,7 +348,7 @@ public class ImagePickerActivity extends AppCompatActivity {
             keys[k] = e.getKey();
             k++;
         }
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Albums")
                 .setItems(names, new DialogInterface.OnClickListener() {
                     @Override
@@ -524,7 +523,7 @@ public class ImagePickerActivity extends AppCompatActivity {
             selected.remove(n);
         } else {
             if (selected.size() >= MAX_PICK) {
-                Toast.makeText(this, "You can send up to " + MAX_PICK + " photos at once.",
+                Toast.makeText(this, LanguageManager.tr(this, "You can send up to ") + MAX_PICK + " photos at once.",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -560,7 +559,7 @@ public class ImagePickerActivity extends AppCompatActivity {
         try {
             startActivityForResult(Intent.createChooser(i, "Choose a photo"), REQ_SYSTEM);
         } catch (Exception e) {
-            Toast.makeText(this, "No file app found.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No file app found."), Toast.LENGTH_LONG).show();
         }
     }
 

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Maison MK</string>
+    <string name="tagline">Apprenez les compétences de secrétariat en ligne</string>
+    <string name="login_title">Bon retour</string>
+    <string name="register_title">Créer votre compte</string>
+    <string name="hint_name">Nom complet</string>
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="hint_confirm">Confirmer le mot de passe</string>
+    <string name="btn_login">Se connecter</string>
+    <string name="btn_register">S’inscrire</string>
+    <string name="link_to_register">Pas de compte ? S’inscrire</string>
+    <string name="link_to_login">Déjà inscrit ? Se connecter</string>
+    <string name="btn_logout">Se déconnecter</string>
+    <string name="language">Langue</string>
+    <string name="choose_language">Choisissez votre langue</string>
+    <string name="settings">Paramètres</string>
+    <string name="account">COMPTE</string>
+    <string name="edit_profile">Modifier le profil</string>
+    <string name="payment_history">Historique des paiements</string>
+    <string name="certificates">Mes certificats</string>
+    <string name="help_feedback">AIDE ET COMMENTAIRES</string>
+    <string name="report_bug">Signaler un problème</string>
+    <string name="legal">MENTIONS LÉGALES</string>
+    <string name="privacy">Politique de confidentialité</string>
+    <string name="terms">Conditions d’utilisation</string>
+    <string name="study">ÉTUDES</string>
+    <string name="storage">STOCKAGE</string>
+    <string name="about">À PROPOS</string>
+    <string name="back">‹ Retour</string>
+</resources>

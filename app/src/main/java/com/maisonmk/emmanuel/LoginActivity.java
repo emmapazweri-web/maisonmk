@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -14,7 +13,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends MkActivity {
 
     private EditText etEmail;
     private EditText etPassword;
@@ -38,6 +37,11 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = (EditText) findViewById(R.id.etPassword);
         btnLogin = (Button) findViewById(R.id.btnLogin);
         TextView tvGoRegister = (TextView) findViewById(R.id.tvGoRegister);
+        TextView tvLanguage = (TextView) findViewById(R.id.tvLanguage);
+        tvLanguage.setText(LanguageManager.languageButtonLabel(this));
+        tvLanguage.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { LanguageManager.showLanguagePicker(LoginActivity.this); }
+        });
 
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -69,11 +73,11 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText().toString();
 
         if (email.length() == 0) {
-            etEmail.setError("Enter your email");
+            etEmail.setError(LanguageManager.tr(this, "Enter your email"));
             return;
         }
         if (password.length() == 0) {
-            etPassword.setError("Enter your password");
+            etPassword.setError(LanguageManager.tr(this, "Enter your password"));
             return;
         }
 
@@ -108,7 +112,7 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void run() {
                 setBusy(false);
-                Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
+                Toast.makeText(LoginActivity.this, LanguageManager.tr(LoginActivity.this, message) , Toast.LENGTH_LONG).show();
             }
         });
     }

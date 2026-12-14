@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -20,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Admin: the requests for physical copies. Tap one to change its state. */
-public class BookOrdersActivity extends AppCompatActivity {
+public class BookOrdersActivity extends MkActivity {
 
     private static final String[] STATES = {"new", "confirmed", "delivered", "cancelled"};
     private static final String[] LABELS = {"New", "Confirmed", "Delivered", "Cancelled"};
@@ -200,7 +199,7 @@ public class BookOrdersActivity extends AppCompatActivity {
     }
 
     private void chooseState(final int id) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("State of this request")
                 .setItems(LABELS, new DialogInterface.OnClickListener() {
                     @Override
@@ -230,7 +229,7 @@ public class BookOrdersActivity extends AppCompatActivity {
                     @Override
                     public void run() {
                         if (isFinishing()) return;
-                        if (msg != null) Toast.makeText(BookOrdersActivity.this, msg, Toast.LENGTH_LONG).show();
+                        if (msg != null) Toast.makeText(BookOrdersActivity.this, LanguageManager.tr(BookOrdersActivity.this, msg) , Toast.LENGTH_LONG).show();
                         load();
                     }
                 });

@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -17,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Lumicash payment history: status, receipt fields, refresh/retry. */
-public class PaymentHistoryActivity extends AppCompatActivity {
+public class PaymentHistoryActivity extends MkActivity {
 
     private Session session;
     private LinearLayout list;
@@ -147,7 +146,7 @@ public class PaymentHistoryActivity extends AppCompatActivity {
 
     private void refreshOrder(final String orderId) {
         if (orderId.length() == 0) return;
-        Toast.makeText(this, "Checking…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, LanguageManager.tr(this, "Checking…"), Toast.LENGTH_SHORT).show();
         final String token = session.token();
         new Thread(new Runnable() {
             @Override
@@ -162,8 +161,7 @@ public class PaymentHistoryActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(PaymentHistoryActivity.this,
-                                    "Status: " + r.optJSONObject("payment").optString("status", ""),
+                            Toast.makeText(PaymentHistoryActivity.this, LanguageManager.tr(PaymentHistoryActivity.this, "Status: ") + r.optJSONObject("payment").optString("status", ""),
                                     Toast.LENGTH_SHORT).show();
                             load();
                         }
@@ -172,8 +170,7 @@ public class PaymentHistoryActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(PaymentHistoryActivity.this,
-                                    e.getMessage() != null ? e.getMessage() : "Failed",
+                            Toast.makeText(PaymentHistoryActivity.this, LanguageManager.tr(PaymentHistoryActivity.this, e.getMessage() != null ? e.getMessage() : "Failed") ,
                                     Toast.LENGTH_LONG).show();
                         }
                     });

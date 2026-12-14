@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -25,7 +24,7 @@ import java.util.HashMap;
 import java.util.Locale;
 
 /** The list of video lessons. Everyone can watch; admins can also add and delete. */
-public class VideosActivity extends AppCompatActivity {
+public class VideosActivity extends MkActivity {
 
     private Session session;
     private LinearLayout list;
@@ -120,8 +119,7 @@ public class VideosActivity extends AppCompatActivity {
                         public void run() {
                             if (isFinishing()) return;
                             if (e.code == 401) {
-                                Toast.makeText(VideosActivity.this,
-                                        "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(VideosActivity.this, LanguageManager.tr(VideosActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                                 finish();
                             } else {
                                 String more = "";
@@ -170,6 +168,7 @@ public class VideosActivity extends AppCompatActivity {
         final String caption = v.optString("caption", "");
         final String url = v.optString("url", "");
         long size = v.optLong("size", 0);
+        final long fileSize = size;
         final String meta = buildMeta(v.optString("created_at", ""), size);
 
         LinearLayout card = new LinearLayout(this);
@@ -249,7 +248,7 @@ public class VideosActivity extends AppCompatActivity {
         card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openVideo(title, caption, url, meta, id, vLiked, vLikes, vComments);
+                openVideo(title, caption, url, meta, id, vLiked, vLikes, vComments, fileSize);
             }
         });
         return card;
@@ -351,7 +350,7 @@ public class VideosActivity extends AppCompatActivity {
                         } else {
                             liked[0] = oldLiked;
                             likes[0] = oldLikes;
-                            Toast.makeText(VideosActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(VideosActivity.this, LanguageManager.tr(VideosActivity.this, err) , Toast.LENGTH_LONG).show();
                         }
                         bindLike(tv, liked[0], likes[0]);
                     }
@@ -361,7 +360,7 @@ public class VideosActivity extends AppCompatActivity {
     }
 
     private void openVideo(String title, String caption, String url, String meta,
-                           int id, boolean liked, int likes, int comments) {
+                           int id, boolean liked, int likes, int comments, long fileSize) {
         if (isDirectVideo(url)) {
             Intent i = new Intent(this, PlayerActivity.class);
             i.putExtra(PlayerActivity.EXTRA_URL, url);
@@ -369,6 +368,7 @@ public class VideosActivity extends AppCompatActivity {
             i.putExtra(PlayerActivity.EXTRA_CAPTION, caption);
             i.putExtra(PlayerActivity.EXTRA_META, meta);
             i.putExtra(PlayerActivity.EXTRA_VIDEO_ID, id);
+            i.putExtra(PlayerActivity.EXTRA_SIZE, fileSize);
             i.putExtra(PlayerActivity.EXTRA_LIKED, liked);
             i.putExtra(PlayerActivity.EXTRA_LIKES, likes);
             i.putExtra(PlayerActivity.EXTRA_COMMENTS, comments);
@@ -378,7 +378,7 @@ public class VideosActivity extends AppCompatActivity {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (Exception e) {
-                Toast.makeText(this, "No app found to open this link.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "No app found to open this link."), Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -407,7 +407,7 @@ public class VideosActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(final int id, String title) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Delete video?")
                 .setMessage("\"" + title + "\" will be removed for all students.")
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
@@ -442,7 +442,7 @@ public class VideosActivity extends AppCompatActivity {
                     public void run() {
                         if (isFinishing()) return;
                         if (err != null) {
-                            Toast.makeText(VideosActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(VideosActivity.this, LanguageManager.tr(VideosActivity.this, err) , Toast.LENGTH_LONG).show();
                         }
                         load();
                     }

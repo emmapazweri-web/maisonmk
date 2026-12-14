@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Maison MK</string>
+    <string name="tagline">Jifunze ujuzi wa ukatibu mtandaoni</string>
+    <string name="login_title">Karibu tena</string>
+    <string name="register_title">Fungua akaunti yako</string>
+    <string name="hint_name">Jina kamili</string>
+    <string name="hint_email">Anwani ya barua pepe</string>
+    <string name="hint_password">Nenosiri</string>
+    <string name="hint_confirm">Thibitisha nenosiri</string>
+    <string name="btn_login">Ingia</string>
+    <string name="btn_register">Jisajili</string>
+    <string name="link_to_register">Huna akaunti? Jisajili</string>
+    <string name="link_to_login">Tayari umejisajili? Ingia</string>
+    <string name="btn_logout">Toka</string>
+    <string name="language">Lugha</string>
+    <string name="choose_language">Chagua lugha yako</string>
+    <string name="settings">Mipangilio</string>
+    <string name="account">AKAUNTI</string>
+    <string name="edit_profile">Hariri wasifu</string>
+    <string name="payment_history">Historia ya malipo</string>
+    <string name="certificates">Vyeti vyangu</string>
+    <string name="help_feedback">MSAADA NA MAONI</string>
+    <string name="report_bug">Ripoti hitilafu</string>
+    <string name="legal">SHERIA</string>
+    <string name="privacy">Sera ya faragha</string>
+    <string name="terms">Masharti ya huduma</string>
+    <string name="study">MASOMO</string>
+    <string name="storage">HIFADHI</string>
+    <string name="about">KUHUSU</string>
+    <string name="back">‹ Rudi</string>
+</resources>

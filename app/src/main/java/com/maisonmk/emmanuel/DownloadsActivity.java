@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -26,7 +25,7 @@ import java.util.Locale;
  * "My downloads": the videos and PDFs saved on this phone, and the ones being saved now.
  * Everything here comes from the phone itself, so it works with no internet at all.
  */
-public class DownloadsActivity extends AppCompatActivity {
+public class DownloadsActivity extends MkActivity {
 
     private Session session;
     private LinearLayout list;
@@ -184,7 +183,7 @@ public class DownloadsActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 DownloadService.cancel(job.url);
-                Toast.makeText(DownloadsActivity.this, "Download cancelled.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(DownloadsActivity.this, LanguageManager.tr(DownloadsActivity.this, "Download cancelled."), Toast.LENGTH_SHORT).show();
             }
         });
         card.addView(cancel);
@@ -277,13 +276,13 @@ public class DownloadsActivity extends AppCompatActivity {
             i.putExtra(PdfViewerActivity.EXTRA_TITLE, it.title);
             startActivity(i);
         } else {
-            Toast.makeText(this, "This Android version can't show PDFs inside the app.",
+            Toast.makeText(this, LanguageManager.tr(this, "This Android version can't show PDFs inside the app."),
                     Toast.LENGTH_LONG).show();
         }
     }
 
     private void confirmRemove(final Downloads.Item it) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Remove \"" + it.title + "\" from this phone? You can save it again later.")
                 .setNegativeButton("Keep", null)
                 .setPositiveButton("Remove", new DialogInterface.OnClickListener() {
@@ -297,7 +296,7 @@ public class DownloadsActivity extends AppCompatActivity {
     }
 
     private void confirmClearAll() {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Remove every saved lesson from this phone?")
                 .setNegativeButton("Keep", null)
                 .setPositiveButton("Remove all", new DialogInterface.OnClickListener() {

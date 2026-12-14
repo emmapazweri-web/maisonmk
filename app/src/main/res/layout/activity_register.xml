@@ -19,6 +19,22 @@
             android:paddingBottom="72dp"
             android:paddingTop="44dp">
 
+            <TextView
+                android:id="@+id/tvLanguage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginBottom="10dp"
+                android:layout_marginRight="18dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:padding="8dp"
+                android:text="🌐  Français"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
             <ImageView
                 android:layout_width="76dp"
                 android:layout_height="76dp"

@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -24,7 +23,7 @@ import java.net.URLEncoder;
 /**
  * Global search: courses, video lessons, library books, and people.
  */
-public class SearchActivity extends AppCompatActivity {
+public class SearchActivity extends MkActivity {
 
     private Session session;
     private EditText etQuery;
@@ -134,7 +133,7 @@ public class SearchActivity extends AppCompatActivity {
  tvStatus.setVisibility(View.VISIBLE);
  tvStatus.setText("Could not search. Check your connection.");
                             if (fromIme) {
-                                Toast.makeText(SearchActivity.this, "Search failed", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(SearchActivity.this, LanguageManager.tr(SearchActivity.this, "Search failed"), Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -244,6 +243,7 @@ public class SearchActivity extends AppCompatActivity {
                 i.putExtra(PlayerActivity.EXTRA_TITLE, item.optString("title", ""));
                 i.putExtra(PlayerActivity.EXTRA_CAPTION, item.optString("caption", ""));
                 i.putExtra(PlayerActivity.EXTRA_VIDEO_ID, item.optInt("id", 0));
+                i.putExtra(PlayerActivity.EXTRA_SIZE, item.optLong("size", 0));
                 startActivity(i);
             } else if ("book".equals(kind)) {
                 startActivity(new Intent(this, LibraryActivity.class));
@@ -256,7 +256,7 @@ public class SearchActivity extends AppCompatActivity {
                 startActivity(i);
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Could not open item", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Could not open item"), Toast.LENGTH_SHORT).show();
         }
     }
 

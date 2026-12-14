@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="press_hooked" type="id" />
+    <item name="locale_original_text" type="id" />
+    <item name="locale_original_hint" type="id" />
+    <item name="locale_original_description" type="id" />
 </resources>

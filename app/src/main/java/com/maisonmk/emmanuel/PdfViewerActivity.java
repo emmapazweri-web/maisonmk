@@ -1,7 +1,6 @@
 package com.maisonmk.emmanuel;
 
 import android.app.Activity;
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -38,7 +37,7 @@ import java.util.concurrent.Executors;
  * The file is downloaded once into the app's cache (so it opens instantly and works offline the
  * next time), then pages are drawn on demand as you scroll. Tap a page to zoom.
  */
-public class PdfViewerActivity extends AppCompatActivity {
+public class PdfViewerActivity extends MkActivity {
 
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_TITLE = "title";
@@ -107,6 +106,20 @@ public class PdfViewerActivity extends AppCompatActivity {
                 finish();
             }
         });
+        findViewById(R.id.tvPdfBookmark).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (pageCount <= 0) return;
+                final int page = lastFirst;
+                Notes.prompt(PdfViewerActivity.this, "Save page " + (page + 1), "", new Notes.OnText() {
+                    @Override
+                    public void done(String text) {
+                        Notes.add(PdfViewerActivity.this, Notes.PDF, title, url, 0, page, 0, text);
+                        Toast.makeText(PdfViewerActivity.this, LanguageManager.tr(PdfViewerActivity.this, "Page ") + (page + 1) + " saved to My notes", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
         findViewById(R.id.tvPdfShare).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -162,7 +175,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             try {
                 a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (Exception e2) {
-                Toast.makeText(a, "No app found to open this document.", Toast.LENGTH_LONG).show();
+                Toast.makeText(a, LanguageManager.tr(a, "No app found to open this document."), Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -279,8 +292,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                                     if (closed) return;
                                     listView.setSelection(saved);
                                     restored = true;
-                                    Toast.makeText(PdfViewerActivity.this,
-                                            "Back to page " + (saved + 1), Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(PdfViewerActivity.this, LanguageManager.tr(PdfViewerActivity.this, "Back to page ") + (saved + 1), Toast.LENGTH_SHORT).show();
                                 }
                             });
                         } else {

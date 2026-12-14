@@ -45,6 +45,16 @@
                     android:textColor="#FFFFFF"
                     android:textSize="18sp" />
 
+                <com.maisonmk.emmanuel.BellView
+                    android:id="@+id/btnBell"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginRight="8dp"
+                    android:background="@drawable/bg_gear_button"
+                    android:clickable="true"
+                    android:contentDescription="Notifications"
+                    android:padding="10dp" />
+
                 <com.maisonmk.emmanuel.GearView
                     android:id="@+id/btnSettings"
                     android:layout_width="42dp"
@@ -244,6 +254,38 @@
             android:textSize="14sp"
             android:visibility="gone" />
 
+        <!-- Study streak + notes shortcut (filled in by DashboardActivity) -->
+        <LinearLayout
+            android:id="@+id/streakHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical" />
+
+        <!-- Daily quiz, made every day from what is taught (filled in by DashboardActivity) -->
+        <LinearLayout
+            android:id="@+id/dailyHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- Continue learning (filled in by DashboardActivity) -->
+        <LinearLayout
+            android:id="@+id/continueHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <!-- Maison AI -->
         <LinearLayout
             android:id="@+id/cardAi"
@@ -353,6 +395,15 @@
             app:iconPadding="10dp"
             app:iconTint="@color/primary"
             />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAdminAi"
+            style="@style/PillButton"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="10dp"
+            android:text="&#10024;  AI Studio: build a whole course"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdminAddCourse"

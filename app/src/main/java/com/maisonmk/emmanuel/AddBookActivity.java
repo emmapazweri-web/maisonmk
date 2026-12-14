@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -22,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Admin: add a PDF book (with an optional cover) to the library. */
-public class AddBookActivity extends AppCompatActivity {
+public class AddBookActivity extends MkActivity {
 
     private static final int REQ_PDF = 51;
     private static final int REQ_COVER = 52;
@@ -45,7 +44,7 @@ public class AddBookActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         session = new Session(this);
         if (!session.isLoggedIn() || !session.isAdmin()) {
-            Toast.makeText(this, "Only the administrator can add books.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Only the administrator can add books."), Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -92,7 +91,7 @@ public class AddBookActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         if (busy) {
-            Toast.makeText(this, "Please wait, the upload is running.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Please wait, the upload is running."), Toast.LENGTH_SHORT).show();
             return;
         }
         super.onBackPressed();
@@ -106,7 +105,7 @@ public class AddBookActivity extends AppCompatActivity {
         try {
             startActivityForResult(Intent.createChooser(i, chooser), req);
         } catch (Exception e) {
-            Toast.makeText(this, "No app found to pick files.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No app found to pick files."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -119,11 +118,11 @@ public class AddBookActivity extends AppCompatActivity {
         if (requestCode == REQ_PDF) {
             PdfUpload.Info info = PdfUpload.read(getContentResolver(), uri);
             if (info.size <= 0) {
-                Toast.makeText(this, "Can't read this file.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "Can't read this file."), Toast.LENGTH_LONG).show();
                 return;
             }
             if (info.size > MAX_PDF) {
-                Toast.makeText(this, "This PDF is over 50 MB.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "This PDF is over 50 MB."), Toast.LENGTH_LONG).show();
                 return;
             }
             pdfUri = uri;
@@ -142,9 +141,9 @@ public class AddBookActivity extends AppCompatActivity {
                 ivCover.setVisibility(View.VISIBLE);
                 btnPickCover.setText("Choose another cover");
             } catch (Exception e) {
-                Toast.makeText(this, "Can't read this picture.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "Can't read this picture."), Toast.LENGTH_LONG).show();
             } catch (OutOfMemoryError e) {
-                Toast.makeText(this, "This picture is too big.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "This picture is too big."), Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -153,12 +152,12 @@ public class AddBookActivity extends AppCompatActivity {
         if (busy) return;
         final String title = etTitle.getText().toString().trim();
         if (title.length() < 2) {
-            etTitle.setError("Enter the title");
+            etTitle.setError(LanguageManager.tr(this, "Enter the title"));
             etTitle.requestFocus();
             return;
         }
         if (pdfUri == null || pdfInfo == null) {
-            Toast.makeText(this, "Choose the PDF of the book first.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Choose the PDF of the book first."), Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -216,8 +215,7 @@ public class AddBookActivity extends AppCompatActivity {
                         @Override
                         public void run() {
                             busy = false;
-                            Toast.makeText(AddBookActivity.this,
-                                    "Book added. Students can read it now.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(AddBookActivity.this, LanguageManager.tr(AddBookActivity.this, "Book added. Students can read it now."), Toast.LENGTH_LONG).show();
                             finish();
                         }
                     });
@@ -237,7 +235,7 @@ public class AddBookActivity extends AppCompatActivity {
             @Override
             public void run() {
                 setBusy(false);
-                Toast.makeText(AddBookActivity.this, message == null ? "Upload stopped." : message,
+                Toast.makeText(AddBookActivity.this, LanguageManager.tr(AddBookActivity.this, message == null ? "Upload stopped." : message) ,
                         Toast.LENGTH_LONG).show();
             }
         });

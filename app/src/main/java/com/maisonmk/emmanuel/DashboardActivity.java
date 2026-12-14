@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -25,7 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class DashboardActivity extends AppCompatActivity {
+public class DashboardActivity extends MkActivity {
 
     private Session session;
     private LinearLayout container;
@@ -39,12 +38,16 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView tvAdminBadge;
     private Button btnAdminAdd;
     private Button btnAdminAddCourse;
+    private Button btnAdminAi;
     private Button btnAdminPremium;
     private Button btnChat;
     private Button btnAdminPrice;
 
     // The courses from the server (the last good copy is also kept on the phone).
     private JSONArray courses = new JSONArray();
+    private LinearLayout continueHolder;
+    private LinearLayout streakHolder;
+    private LinearLayout dailyHolder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,11 +84,15 @@ public class DashboardActivity extends AppCompatActivity {
         tvAdminBadge = (TextView) findViewById(R.id.tvAdminBadge);
         btnAdminAdd = (Button) findViewById(R.id.btnAdminAdd);
         btnAdminAddCourse = (Button) findViewById(R.id.btnAdminAddCourse);
+        btnAdminAi = (Button) findViewById(R.id.btnAdminAi);
         btnAdminPremium = (Button) findViewById(R.id.btnAdminPremium);
         btnAdminPrice = (Button) findViewById(R.id.btnAdminPrice);
         Button btnVideos = (Button) findViewById(R.id.btnVideos);
         btnChat = (Button) findViewById(R.id.btnChat);
         container = (LinearLayout) findViewById(R.id.courseContainer);
+        continueHolder = (LinearLayout) findViewById(R.id.continueHolder);
+        streakHolder = (LinearLayout) findViewById(R.id.streakHolder);
+        dailyHolder = (LinearLayout) findViewById(R.id.dailyHolder);
         Anim.cascadeChildren((ViewGroup) container.getParent(), 0);
         Button btnProfile = (Button) findViewById(R.id.btnProfile);
         Button btnLogout = (Button) findViewById(R.id.btnLogout);
@@ -96,6 +103,12 @@ public class DashboardActivity extends AppCompatActivity {
                 startActivity(new Intent(DashboardActivity.this, ProfileActivity.class));
             }
         };
+        findViewById(R.id.btnBell).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, NotificationsActivity.class));
+            }
+        });
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(final View v) {
@@ -158,6 +171,13 @@ public class DashboardActivity extends AppCompatActivity {
             }
         });
 
+        btnAdminAi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, AiStudioActivity.class));
+            }
+        });
+
         btnAdminAddCourse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -212,6 +232,14 @@ public class DashboardActivity extends AppCompatActivity {
             }
         });
         loadChatUnread();
+        loadDailyQuiz();
+        loadBellCount();
+        LastActivity.pull(this, new Runnable() {
+            @Override
+            public void run() {
+                bindContinue();       // the "Continue learning" card from the student's other phone
+            }
+        });
     }
 
     /** Shows how many unread chat messages there are on the Chat button. */
@@ -250,6 +278,7 @@ public class DashboardActivity extends AppCompatActivity {
         btnAdminPremium.setVisibility(adminVis);
         btnAdminAdd.setVisibility(adminVis);
         btnAdminAddCourse.setVisibility(adminVis);
+        btnAdminAi.setVisibility(adminVis);
         btnAdminPrice.setVisibility(adminVis);
         btnAdminPrice.setText("Admin: premium price (" + PremiumActivity.formatPrice(session.premiumPrice()) + ")");
         AvatarLoader.show(this, ivAvatar, session);
@@ -278,8 +307,7 @@ public class DashboardActivity extends AppCompatActivity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                Toast.makeText(DashboardActivity.this,
-                                        "Session expired. Please log in again.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, "Session expired. Please log in again."), Toast.LENGTH_LONG).show();
                                 clearLocalSession();
                                 goToLogin();
                             }
@@ -369,6 +397,8 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void renderCourses() {
+        bindStreak();
+        bindContinue();
         int n = courses.length();
         Anim.countUp(tvStatCourses, n, "");
         if (n == 0) {
@@ -395,6 +425,328 @@ public class DashboardActivity extends AppCompatActivity {
             container.addView(buildCourseCard(c, progress));
         }
         Anim.countUp(tvStatProgress, total / n, "%");
+    }
+
+    /** The red number on the bell: unread notifications in the server inbox. */
+    private void loadBellCount() {
+        final String token = session.token();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JSONObject r = ApiClient.get("notifications.php", token);
+                    JSONArray arr = r.optJSONArray("notifications");
+                    if (arr == null) return;
+                    int n = 0;
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.optJSONObject(i);
+                        if (o != null && !o.optBoolean("is_read", false)) n++;
+                    }
+                    final int count = n;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (isFinishing()) return;
+                            ((BellView) findViewById(R.id.btnBell)).setCount(count);
+                        }
+                    });
+                } catch (Exception ignored) {
+                }
+            }
+        }).start();
+    }
+
+    /** "5 days in a row" + a shortcut to My notes. */
+    private void bindStreak() {
+        if (streakHolder == null) return;
+        streakHolder.removeAllViews();
+        int cur = Streak.current(this);
+        boolean today = Streak.studiedToday(this);
+        int best = Streak.best(this);
+        int notes = Notes.count(this);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_course_card);
+        card.setElevation(dp(3));
+        card.setPadding(dp(16), dp(14), dp(12), dp(14));
+
+        TextView flame = new TextView(this);
+        flame.setText(cur > 0 ? "\uD83D\uDD25" : "\u2728");
+        flame.setTextSize(28);
+        flame.setIncludeFontPadding(false);
+        card.addView(flame);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.leftMargin = dp(12);
+        card.addView(col, colLp);
+
+        TextView title = new TextView(this);
+        title.setText(cur > 0 ? cur + (cur == 1 ? " day" : " days") + " in a row" : "Start your streak today");
+        title.setTextSize(16);
+        title.setTextColor(cur > 0 && !today ? 0xFFC66A00 : getResources().getColor(R.color.text_dark));
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        String s;
+        if (today) s = "Great job, you studied today" + (best > cur ? "  \u00B7  best " + best : "");
+        else if (cur > 0) s = "Study today to keep your streak";
+        else s = "Open any lesson to begin";
+        sub.setText(s);
+        sub.setTextSize(12.5f);
+        sub.setTextColor(getResources().getColor(R.color.text_muted));
+        col.addView(sub);
+
+        TextView chip = new TextView(this);
+        chip.setText("\uD83D\uDD16 " + notes);
+        chip.setTextSize(14);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextColor(getResources().getColor(R.color.primary));
+        chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        chip.setBackgroundResource(R.drawable.bg_circle_soft);
+        chip.setPadding(dp(14), dp(9), dp(14), dp(9));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(dp(20));
+        g.setColor(0xFFEAF0FF);
+        chip.setBackgroundDrawable(g);
+        chip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, NotesActivity.class));
+            }
+        });
+        card.addView(chip);
+
+        streakHolder.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    /** "Daily quiz": asks the server for today's quiz (made from what is taught) and shows a card. */
+    private void loadDailyQuiz() {
+        if (dailyHolder == null) return;
+        final String token = session.token();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final JSONObject r = ApiClient.get("daily_quiz.php", token);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!isFinishing()) bindDailyQuiz(r);
+                        }
+                    });
+                } catch (ApiClient.ApiException e) {
+                    // Offline or server busy: the card simply stays as it was.
+                }
+            }
+        }).start();
+    }
+
+    private void bindDailyQuiz(JSONObject r) {
+        if (dailyHolder == null) return;
+        dailyHolder.removeAllViews();
+        if (r == null || !r.optBoolean("available", false)) {
+            dailyHolder.setVisibility(View.GONE);
+            return;
+        }
+        final int quizId = r.optInt("quiz_id");
+        final String quizTitle = r.optString("title", "Daily quiz");
+        boolean done = r.optBoolean("done_today", false);
+        int n = r.optInt("questions", 5);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_course_card);
+        card.setElevation(dp(3));
+        card.setPadding(dp(16), dp(14), dp(14), dp(14));
+
+        TextView icon = new TextView(this);
+        icon.setText(done ? "\u2705" : "\uD83E\uDDE0");
+        icon.setTextSize(28);
+        icon.setIncludeFontPadding(false);
+        card.addView(icon);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.leftMargin = dp(12);
+        card.addView(col, colLp);
+
+        TextView title = new TextView(this);
+        title.setText("Quiz of the day");
+        title.setTextSize(16);
+        title.setTextColor(getResources().getColor(R.color.text_dark));
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        String s;
+        if (done) {
+            s = r.isNull("best") ? "Done today" : "Done today  \u00B7  best " + r.optInt("best") + "%";
+            s += "  \u00B7  tap to practise again";
+        } else {
+            s = n + " questions about what you learn  \u00B7  2 min";
+        }
+        sub.setText(s);
+        sub.setTextSize(12.5f);
+        sub.setTextColor(getResources().getColor(R.color.text_muted));
+        col.addView(sub);
+
+        TextView go = new TextView(this);
+        go.setText(done ? "Again" : "Start");
+        go.setTextSize(14);
+        go.setGravity(Gravity.CENTER);
+        go.setTextColor(0xFFFFFFFF);
+        go.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        go.setPadding(dp(16), dp(9), dp(16), dp(9));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(dp(20));
+        g.setColor(done ? 0xFF16845B : 0xFF173B8F);
+        go.setBackgroundDrawable(g);
+        card.addView(go);
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(DashboardActivity.this, QuizActivity.class);
+                i.putExtra(QuizActivity.EXTRA_QUIZ_ID, quizId);
+                i.putExtra(QuizActivity.EXTRA_TITLE, quizTitle);
+                startActivity(i);
+            }
+        });
+        dailyHolder.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        dailyHolder.setVisibility(View.VISIBLE);
+    }
+
+    /** "Continue learning": the last video, PDF or quiz the student opened. Tap = straight back to it. */
+    private void bindContinue() {
+        if (continueHolder == null) return;
+        continueHolder.removeAllViews();
+        continueHolder.setVisibility(View.GONE);
+        final JSONObject last = LastActivity.get(this);
+        if (last == null) return;
+
+        JSONObject found = null;
+        int courseId = last.optInt("course_id");
+        for (int i = 0; i < courses.length(); i++) {
+            JSONObject c = courses.optJSONObject(i);
+            if (c != null && c.optInt("id") == courseId) {
+                found = c;
+                break;
+            }
+        }
+        if (found == null || found.optBoolean("locked", false)) return;
+        final JSONObject course = found;
+
+        String kind = last.optString("kind", "v");
+        String itemTitle = last.optString("item_title", "");
+        String courseTitle = course.optString("title", last.optString("course_title", ""));
+        int progress = session.getProgress("c" + courseId);
+
+        String symbol;
+        String headline;
+        if (LastActivity.QUIZ.equals(kind)) {
+            symbol = "\uD83D\uDCDD";
+            headline = itemTitle.length() > 0 ? itemTitle : "Quiz";
+        } else if (LastActivity.PDF.equals(kind)) {
+            symbol = "\uD83D\uDCC4";
+            headline = itemTitle.length() > 0 ? itemTitle : "Document";
+        } else {
+            symbol = "\u25B6";
+            headline = "Course video";
+        }
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_course_card);
+        card.setElevation(dp(3));
+        card.setPadding(dp(14), dp(14), dp(12), dp(14));
+
+        TextView icon = new TextView(this);
+        icon.setText(symbol);
+        icon.setGravity(Gravity.CENTER);
+        icon.setTextSize(20);
+        icon.setTextColor(0xFFFFFFFF);
+        android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF173B8F, 0xFF4D74E0});
+        chip.setCornerRadius(dp(16));
+        icon.setBackgroundDrawable(chip);
+        card.addView(icon, new LinearLayout.LayoutParams(dp(52), dp(52)));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.leftMargin = dp(14);
+        card.addView(col, colLp);
+
+        TextView label = new TextView(this);
+        label.setText(progress >= 100 ? "REVIEW" : "CONTINUE LEARNING");
+        label.setTextSize(11);
+        label.setLetterSpacing(0.08f);
+        label.setTextColor(getResources().getColor(R.color.primary));
+        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        col.addView(label);
+
+        TextView title = new TextView(this);
+        title.setText(headline);
+        title.setTextSize(16);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setTextColor(getResources().getColor(R.color.text_dark));
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setPadding(0, dp(2), 0, 0);
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText(courseTitle + "  \u00B7  " + progress + "%");
+        sub.setTextSize(12.5f);
+        sub.setSingleLine(true);
+        sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        sub.setTextColor(getResources().getColor(R.color.text_muted));
+        col.addView(sub);
+
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_course));
+        bar.setMax(100);
+        bar.setProgress(progress);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5));
+        barLp.topMargin = dp(8);
+        col.addView(bar, barLp);
+
+        TextView go = new TextView(this);
+        go.setText("\u203A");
+        go.setGravity(Gravity.CENTER);
+        go.setTextSize(22);
+        go.setIncludeFontPadding(false);
+        go.setTextColor(getResources().getColor(R.color.primary));
+        go.setBackgroundResource(R.drawable.bg_circle_soft);
+        LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        goLp.leftMargin = dp(8);
+        card.addView(go, goLp);
+
+        final String resume = last.optString("kind", "v") + ":" + last.optInt("item_id", 0);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(DashboardActivity.this, CourseActivity.class);
+                i.putExtra(CourseActivity.EXTRA_COURSE, course.toString());
+                i.putExtra(CourseActivity.EXTRA_RESUME, resume);
+                startActivity(i);
+            }
+        });
+
+        continueHolder.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        continueHolder.setVisibility(View.VISIBLE);
     }
 
     private View buildCourseCard(final JSONObject course, int progress) {
@@ -591,8 +943,8 @@ public class DashboardActivity extends AppCompatActivity {
                         public void run() {
                             if (isFinishing()) return;
                             if (updated != null) replaceCourse(updated);
-                            Toast.makeText(DashboardActivity.this, premium
-                                    ? "Course is now PRO (paid)." : "Course is now FREE.",
+                            Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, premium
+                                    ? "Course is now PRO (paid)." : "Course is now FREE.") ,
                                     Toast.LENGTH_SHORT).show();
                         }
                     });
@@ -600,7 +952,7 @@ public class DashboardActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(DashboardActivity.this, e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -628,7 +980,7 @@ public class DashboardActivity extends AppCompatActivity {
         et.setSingleLine(true);
         et.setText(String.valueOf(session.premiumPrice()));
         et.setSelection(et.getText().length());
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Premium price")
                 .setMessage("Current price: " + PremiumActivity.formatPrice(session.premiumPrice())
                         + "\nStudents pay the new price from their next payment.")
@@ -645,7 +997,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void savePremiumPrice(final String price) {
         if (price.length() == 0) {
-            Toast.makeText(this, "Enter the price first.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Enter the price first."), Toast.LENGTH_LONG).show();
             return;
         }
         final String token = session.token();
@@ -674,7 +1026,7 @@ public class DashboardActivity extends AppCompatActivity {
                             btnAdminPrice.setText("Admin: premium price ("
                                     + PremiumActivity.formatPrice(newPrice) + ")");
                         }
-                        Toast.makeText(DashboardActivity.this, shown, Toast.LENGTH_LONG).show();
+                        Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, shown) , Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -688,7 +1040,7 @@ public class DashboardActivity extends AppCompatActivity {
         et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         et.setSingleLine(true);
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Premium subscription")
                 .setMessage("Enter the email of the account.")
                 .setView(et)
@@ -710,7 +1062,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     private void setUserPremium(final String email, final boolean premium) {
         if (email.length() == 0) {
-            Toast.makeText(this, "Enter the email first.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Enter the email first."), Toast.LENGTH_LONG).show();
             return;
         }
         final String token = session.token();
@@ -732,7 +1084,7 @@ public class DashboardActivity extends AppCompatActivity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(DashboardActivity.this, shown, Toast.LENGTH_LONG).show();
+                        Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, shown) , Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -749,7 +1101,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(final int id, String title) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Delete course?")
                 .setMessage("\"" + title + "\" with its pictures and video will be removed for all students.")
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
@@ -784,7 +1136,7 @@ public class DashboardActivity extends AppCompatActivity {
                     public void run() {
                         if (isFinishing()) return;
                         if (err != null) {
-                            Toast.makeText(DashboardActivity.this, err, Toast.LENGTH_LONG).show();
+                            Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, err) , Toast.LENGTH_LONG).show();
                         } else {
                             courses = without(id);      // it is gone: drop it from our copy too
                             session.setCachedCourses(courses.toString());

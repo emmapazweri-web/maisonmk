@@ -14,6 +14,7 @@ public class MkApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        Reminder.schedule(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityStarted(Activity a) {
@@ -24,6 +25,7 @@ public class MkApp extends Application {
                 final Runnable run = new Runnable() {
                     @Override
                     public void run() {
+                        LanguageManager.translateTree(decor, a);
                         Anim.attachPress(decor);
                     }
                 };
@@ -38,7 +40,9 @@ public class MkApp extends Application {
             }
 
             @Override public void onActivityCreated(Activity a, Bundle b) { }
-            @Override public void onActivityResumed(Activity a) { }
+            @Override public void onActivityResumed(Activity a) {
+                LanguageManager.translateTree(a.getWindow().getDecorView(), a);
+            }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }

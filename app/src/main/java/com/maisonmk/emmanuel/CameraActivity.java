@@ -14,7 +14,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
@@ -28,7 +27,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import java.io.File;
 
 /** Our own camera: live preview, shutter, flash, front / back switch, then "Retake" or "Use photo". */
-public class CameraActivity extends AppCompatActivity {
+public class CameraActivity extends MkActivity {
 
     public static final String EXTRA_PATH = "path";
     private static final int REQ_CAMERA = 41;
@@ -69,7 +68,7 @@ public class CameraActivity extends AppCompatActivity {
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             startCamera();
         } else {
-            Toast.makeText(this, "Allow the camera to take photos.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Allow the camera to take photos."), Toast.LENGTH_LONG).show();
             finish();
         }
     }
@@ -224,7 +223,7 @@ public class CameraActivity extends AppCompatActivity {
                     provider = f.get();
                     bindCamera();
                 } catch (Exception e) {
-                    Toast.makeText(CameraActivity.this, "Can't start the camera.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(CameraActivity.this, LanguageManager.tr(CameraActivity.this, "Can't start the camera."), Toast.LENGTH_LONG).show();
                     finish();
                 }
             }
@@ -247,10 +246,10 @@ public class CameraActivity extends AppCompatActivity {
             // this phone has no such camera (for example no front camera)
             if (lens == CameraSelector.LENS_FACING_FRONT) {
                 lens = CameraSelector.LENS_FACING_BACK;
-                Toast.makeText(this, "No front camera on this phone.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, LanguageManager.tr(this, "No front camera on this phone."), Toast.LENGTH_SHORT).show();
                 bindCamera();
             } else {
-                Toast.makeText(this, "Can't start the camera.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, "Can't start the camera."), Toast.LENGTH_LONG).show();
                 finish();
             }
         }
@@ -295,7 +294,7 @@ public class CameraActivity extends AppCompatActivity {
                     public void onError(ImageCaptureException e) {
                         taking = false;
                         f.delete();
-                        Toast.makeText(CameraActivity.this, "Could not take the photo. Try again.",
+                        Toast.makeText(CameraActivity.this, LanguageManager.tr(CameraActivity.this, "Could not take the photo. Try again."),
                                 Toast.LENGTH_LONG).show();
                     }
                 });
@@ -308,7 +307,7 @@ public class CameraActivity extends AppCompatActivity {
             reviewImage.setImageBitmap(b);
         } catch (Exception e) {
             f.delete();
-            Toast.makeText(this, "Could not open the photo. Try again.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Could not open the photo. Try again."), Toast.LENGTH_LONG).show();
             return;
         }
         shot = f;

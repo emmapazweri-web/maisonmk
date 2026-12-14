@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.DialogInterface;
@@ -39,7 +38,7 @@ import java.util.Map;
  * Admin only: publish a new course with 1 to 5 pictures, optional contact info
  * and an optional video (a file from the phone, or a link).
  */
-public class AddCourseActivity extends AppCompatActivity {
+public class AddCourseActivity extends MkActivity {
 
     private static final int REQ_IMAGES = 31;
     private static final int REQ_VIDEO = 32;
@@ -94,7 +93,7 @@ public class AddCourseActivity extends AppCompatActivity {
 
         session = new Session(this);
         if (!session.isLoggedIn() || !session.isAdmin()) {
-            Toast.makeText(this, "Only the administrator can add courses.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Only the administrator can add courses."), Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -135,8 +134,7 @@ public class AddCourseActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (pictures.size() >= MAX_IMAGES) {
-                    Toast.makeText(AddCourseActivity.this,
-                            "You can add up to " + MAX_IMAGES + " pictures. Remove one first.",
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, "You can add up to ") + MAX_IMAGES + " pictures. Remove one first.",
                             Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -149,8 +147,7 @@ public class AddCourseActivity extends AppCompatActivity {
                 try {
                     startActivityForResult(Intent.createChooser(i, "Choose pictures"), REQ_IMAGES);
                 } catch (Exception e) {
-                    Toast.makeText(AddCourseActivity.this,
-                            "No app found to pick pictures.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, "No app found to pick pictures."), Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -164,8 +161,7 @@ public class AddCourseActivity extends AppCompatActivity {
                 try {
                     startActivityForResult(Intent.createChooser(i, "Choose a video"), REQ_VIDEO);
                 } catch (Exception e) {
-                    Toast.makeText(AddCourseActivity.this,
-                            "No app found to pick a video.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, "No app found to pick a video."), Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -174,7 +170,7 @@ public class AddCourseActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 if (pdfUris.size() >= PdfUpload.MAX_PDFS) {
-                    Toast.makeText(AddCourseActivity.this, "You can add up to " + PdfUpload.MAX_PDFS
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, "You can add up to ") + PdfUpload.MAX_PDFS
                             + " PDFs. Remove one first.", Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -187,8 +183,7 @@ public class AddCourseActivity extends AppCompatActivity {
                 try {
                     startActivityForResult(Intent.createChooser(i, "Choose PDF files"), REQ_PDF);
                 } catch (Exception e) {
-                    Toast.makeText(AddCourseActivity.this,
-                            "No app found to pick files.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, "No app found to pick files."), Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -224,8 +219,8 @@ public class AddCourseActivity extends AppCompatActivity {
             }
             refreshPictures();
             if (skipped > 0) {
-                Toast.makeText(this, skipped + " picture(s) were not added (maximum "
-                        + MAX_IMAGES + ", or the file can't be read).", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, skipped + " picture(s) were not added (maximum "
+                        + MAX_IMAGES + ", or the file can't be read).") , Toast.LENGTH_LONG).show();
             }
         } else if (requestCode == REQ_VIDEO && data.getData() != null) {
             readPickedVideo(data.getData());
@@ -242,8 +237,8 @@ public class AddCourseActivity extends AppCompatActivity {
             }
             refreshPdfs();
             if (skipped > 0) {
-                Toast.makeText(this, skipped + " file(s) were not added (maximum " + PdfUpload.MAX_PDFS
-                        + " PDFs, 20 MB each, and the file must be readable).", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, LanguageManager.tr(this, skipped + " file(s) were not added (maximum " + PdfUpload.MAX_PDFS
+                        + " PDFs, 20 MB each, and the file must be readable).") , Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -448,22 +443,22 @@ public class AddCourseActivity extends AppCompatActivity {
         final String link = etVideoLink.getText().toString().trim();
 
         if (title.length() < 2) {
-            etTitle.setError("Enter a title");
+            etTitle.setError(LanguageManager.tr(this, "Enter a title"));
             etTitle.requestFocus();
             return;
         }
         if (pictures.size() < 1) {
-            Toast.makeText(this, "Add at least one picture (up to " + MAX_IMAGES + ").",
+            Toast.makeText(this, LanguageManager.tr(this, "Add at least one picture (up to ") + MAX_IMAGES + ").",
                     Toast.LENGTH_LONG).show();
             return;
         }
         if (email.length() > 0 && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("This email does not look right");
+            etEmail.setError(LanguageManager.tr(this, "This email does not look right"));
             etEmail.requestFocus();
             return;
         }
         if (videoUri == null && link.length() > 0 && !link.toLowerCase(Locale.US).startsWith("http")) {
-            etVideoLink.setError("The link must start with https://");
+            etVideoLink.setError(LanguageManager.tr(this, "The link must start with https://"));
             etVideoLink.requestFocus();
             return;
         }
@@ -586,7 +581,7 @@ public class AddCourseActivity extends AppCompatActivity {
                                 msg = "Course published, but " + failedCount + " PDF(s) were not added ("
                                         + failedWhy + "). Open the course and tap \"Add a PDF\" to try again.";
                             }
-                            Toast.makeText(AddCourseActivity.this, msg, Toast.LENGTH_LONG).show();
+                            Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, msg) , Toast.LENGTH_LONG).show();
                             busy = false;
                             finish();
                         }
@@ -608,7 +603,7 @@ public class AddCourseActivity extends AppCompatActivity {
             public void run() {
                 setBusy(false);
                 if (message != null) {
-                    Toast.makeText(AddCourseActivity.this, message, Toast.LENGTH_LONG).show();
+                    Toast.makeText(AddCourseActivity.this, LanguageManager.tr(AddCourseActivity.this, message) , Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -649,7 +644,7 @@ public class AddCourseActivity extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setTitle("Cancel upload?")
                 .setMessage("The course will not be published.")
                 .setPositiveButton("Cancel upload", new DialogInterface.OnClickListener() {

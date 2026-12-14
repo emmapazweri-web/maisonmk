@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -16,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Two steps: 1) ask for the email, 2) enter the emailed code and a new password. */
-public class ForgotPasswordActivity extends AppCompatActivity {
+public class ForgotPasswordActivity extends MkActivity {
 
     private LinearLayout stepEmail;
     private LinearLayout stepReset;
@@ -107,7 +106,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
     private void requestCode(final boolean firstTime) {
         final String typed = etEmail.getText().toString().trim();
         if (!Patterns.EMAIL_ADDRESS.matcher(typed).matches()) {
-            etEmail.setError("Enter a valid email");
+            etEmail.setError(LanguageManager.tr(this, "Enter a valid email"));
             return;
         }
 
@@ -137,8 +136,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                             etCode.requestFocus();
                             startCooldown();
                             if (!firstTime) {
-                                Toast.makeText(ForgotPasswordActivity.this,
-                                        "Code sent again", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(ForgotPasswordActivity.this, LanguageManager.tr(ForgotPasswordActivity.this, "Code sent again"), Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -148,8 +146,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                         public void run() {
                             btnSend.setEnabled(true);
                             btnSend.setText("Send code");
-                            Toast.makeText(ForgotPasswordActivity.this,
-                                    e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(ForgotPasswordActivity.this, LanguageManager.tr(ForgotPasswordActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }
@@ -164,15 +161,15 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         String confirm = etConfirm.getText().toString();
 
         if (code.length() != 6) {
-            etCode.setError("Enter the 6-digit code");
+            etCode.setError(LanguageManager.tr(this, "Enter the 6-digit code"));
             return;
         }
         if (password.length() < 6) {
-            etPassword.setError("At least 6 characters");
+            etPassword.setError(LanguageManager.tr(this, "At least 6 characters"));
             return;
         }
         if (!password.equals(confirm)) {
-            etConfirm.setError("Passwords do not match");
+            etConfirm.setError(LanguageManager.tr(this, "Passwords do not match"));
             return;
         }
 
@@ -192,8 +189,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Toast.makeText(ForgotPasswordActivity.this,
-                                    "Password changed. Please log in.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(ForgotPasswordActivity.this, LanguageManager.tr(ForgotPasswordActivity.this, "Password changed. Please log in."), Toast.LENGTH_LONG).show();
                             finish();
                         }
                     });
@@ -203,8 +199,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
                         public void run() {
                             btnReset.setEnabled(true);
                             btnReset.setText("Reset password");
-                            Toast.makeText(ForgotPasswordActivity.this,
-                                    e.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(ForgotPasswordActivity.this, LanguageManager.tr(ForgotPasswordActivity.this, e.getMessage()) , Toast.LENGTH_LONG).show();
                         }
                     });
                 }

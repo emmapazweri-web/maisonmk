@@ -1,6 +1,5 @@
 package com.maisonmk.emmanuel;
 
-import androidx.appcompat.app.AppCompatActivity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -29,7 +28,7 @@ import java.util.List;
  * Bug report by email: a short summary, details and up to 5 screenshots.
  * The phone's email app opens with everything filled in, ready to send to both developers.
  */
-public class ReportBugActivity extends AppCompatActivity {
+public class ReportBugActivity extends MkActivity {
 
     private static final int PICK_SHOTS = 201;
     private static final int MAX_SHOTS = 5;
@@ -102,7 +101,7 @@ public class ReportBugActivity extends AppCompatActivity {
     private void pickShots() {
         if (busy) return;
         if (shots.size() >= MAX_SHOTS) {
-            Toast.makeText(this, "You can attach up to " + MAX_SHOTS + " screenshots.",
+            Toast.makeText(this, LanguageManager.tr(this, "You can attach up to ") + MAX_SHOTS + " screenshots.",
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -115,7 +114,7 @@ public class ReportBugActivity extends AppCompatActivity {
         try {
             startActivityForResult(Intent.createChooser(i, "Choose screenshots"), PICK_SHOTS);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No gallery app found.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, LanguageManager.tr(this, "No gallery app found."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -181,8 +180,7 @@ public class ReportBugActivity extends AppCompatActivity {
                         btnAdd.setEnabled(true);
                         refreshShots();
                         if (bad > 0) {
-                            Toast.makeText(ReportBugActivity.this,
-                                    bad + " picture(s) could not be added (limit is " + MAX_SHOTS + ").",
+                            Toast.makeText(ReportBugActivity.this, LanguageManager.tr(ReportBugActivity.this, bad + " picture(s) could not be added (limit is " + MAX_SHOTS + ").") ,
                                     Toast.LENGTH_LONG).show();
                         }
                     }
@@ -220,7 +218,7 @@ public class ReportBugActivity extends AppCompatActivity {
     }
 
     private void confirmRemove(final int index) {
-        new AlertDialog.Builder(this)
+        new LanguageManager.Builder(this)
                 .setMessage("Remove this screenshot?")
                 .setNegativeButton("Keep", null)
                 .setPositiveButton("Remove", new DialogInterface.OnClickListener() {
@@ -241,18 +239,18 @@ public class ReportBugActivity extends AppCompatActivity {
 
     private void send() {
         if (busy) {
-            Toast.makeText(this, "Please wait, adding screenshots...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, LanguageManager.tr(this, "Please wait, adding screenshots..."), Toast.LENGTH_SHORT).show();
             return;
         }
         String title = etTitle.getText().toString().trim();
         String details = etDetails.getText().toString().trim();
         if (title.length() == 0) {
-            etTitle.setError("Write a short summary");
+            etTitle.setError(LanguageManager.tr(this, "Write a short summary"));
             etTitle.requestFocus();
             return;
         }
         if (details.length() == 0) {
-            etDetails.setError("Describe what happened");
+            etDetails.setError(LanguageManager.tr(this, "Describe what happened"));
             etDetails.requestFocus();
             return;
         }
@@ -303,7 +301,7 @@ public class ReportBugActivity extends AppCompatActivity {
         try {
             startActivity(Intent.createChooser(intent, "Send report with"));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No email app found on this phone. Please write to "
+            Toast.makeText(this, LanguageManager.tr(this, "No email app found on this phone. Please write to ")
                     + SettingsActivity.DEV_EMAILS[0] + " directly.", Toast.LENGTH_LONG).show();
         }
     }
