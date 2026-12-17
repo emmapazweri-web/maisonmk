@@ -9,6 +9,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,8 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The live class schedule. Students see upcoming classes with a Join button (opens the Zoom /
- * Google Meet / Jitsi link). The administrator can also schedule, edit and delete classes.
+ * The live class schedule. Students see upcoming classes with a Join button (opens the Google Meet link). The administrator can also schedule, edit and delete classes.
  */
 public class LiveClassesActivity extends MkActivity {
 
@@ -224,8 +224,13 @@ public class LiveClassesActivity extends MkActivity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView meetIcon = new ImageView(this);
+        meetIcon.setImageResource(R.drawable.ic_google_meet);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(26), dp(26));
+        ip.rightMargin = dp(8);
+        top.addView(meetIcon, ip);
         TextView platform = new TextView(this);
-        platform.setText(o.optString("platform", "Online class"));
+        platform.setText("Google Meet");
         platform.setTextSize(12);
         platform.setTypeface(null, Typeface.BOLD);
         platform.setTextColor(getResources().getColor(R.color.primary));

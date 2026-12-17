@@ -1,4 +1,4 @@
-MAISON MK v3.14  -  LIVE CLASSES (link-based: Zoom / Google Meet / Jitsi)
+MAISON MK v3.14  -  LIVE CLASSES (Google Meet only)
 
 SERVER (upload first)
   Upload these new files into www/api/ and replace lib.php:
@@ -16,12 +16,12 @@ APP
   Dashboard: "Next live class" card + admin button "Admin: live classes".
 
 HOW IT WORKS
-  1. Admin: Dashboard > "Admin: live classes" > "Schedule a class". Paste the Zoom / Meet / Jitsi link,
+  1. Admin: Dashboard > "Admin: live classes" > "Schedule a class". Paste the Google Meet link,
      pick the date and time (phone time zone), duration, optional course.
   2. Every student gets a notification right away (same system as new courses).
   3. Each student's phone plans 2 reminders by itself: 15 minutes before and at the start.
      Before showing one, the phone checks the server so a cancelled or moved class does not ring.
-  4. Join opens the link in Zoom / Meet / browser. It is active 15 minutes before the start.
+  4. Join opens the link in Google Meet (app or browser). It is active 15 minutes before the start.
 
 NOTES
   - Times are stored as UNIX seconds, so every student sees the class in their own time zone.

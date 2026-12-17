@@ -25,10 +25,10 @@ public class ReminderReceiver extends BroadcastReceiver {
         String title;
         String body;
         if (streak >= 1) {
-            title = "Keep your " + streak + "-day" + " streak alive \uD83D\uDD25";
+            title = "Keep your " + streak + "-day" + " streak alive";
             body = "Just a few minutes today and you keep going.";
         } else if (v == 0) {
-            title = "Time to study \uD83D\uDCDA";
+            title = "Time to study";
             body = "Your courses are waiting. Start a lesson for a few minutes.";
         } else if (v == 1) {
             title = "Small steps, big results";

@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -36,12 +37,11 @@ public class DashboardActivity extends MkActivity {
     private TextView tvStatProgress;
     private TextView tvCompleteHint;
     private TextView tvAdminBadge;
-    private Button btnAdminAdd;
-    private Button btnAdminAddCourse;
-    private Button btnAdminAi;
-    private Button btnAdminPremium;
     private Button btnChat;
-    private Button btnAdminPrice;
+    private LinearLayout adminHolder;
+    private TextView tvAdminPrice;
+    private LinearLayout courseToggle;
+    private boolean gridMode = false;
 
     // The courses from the server (the last good copy is also kept on the phone).
     private JSONArray courses = new JSONArray();
@@ -49,7 +49,6 @@ public class DashboardActivity extends MkActivity {
     private LinearLayout streakHolder;
     private LinearLayout dailyHolder;
     private LinearLayout liveHolder;
-    private Button btnAdminLive;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,11 +83,8 @@ public class DashboardActivity extends MkActivity {
         tvStatProgress = (TextView) findViewById(R.id.tvStatProgress);
         tvCompleteHint = (TextView) findViewById(R.id.tvCompleteHint);
         tvAdminBadge = (TextView) findViewById(R.id.tvAdminBadge);
-        btnAdminAdd = (Button) findViewById(R.id.btnAdminAdd);
-        btnAdminAddCourse = (Button) findViewById(R.id.btnAdminAddCourse);
-        btnAdminAi = (Button) findViewById(R.id.btnAdminAi);
-        btnAdminPremium = (Button) findViewById(R.id.btnAdminPremium);
-        btnAdminPrice = (Button) findViewById(R.id.btnAdminPrice);
+        adminHolder = (LinearLayout) findViewById(R.id.adminHolder);
+        courseToggle = (LinearLayout) findViewById(R.id.courseToggle);
         Button btnVideos = (Button) findViewById(R.id.btnVideos);
         btnChat = (Button) findViewById(R.id.btnChat);
         container = (LinearLayout) findViewById(R.id.courseContainer);
@@ -96,7 +92,12 @@ public class DashboardActivity extends MkActivity {
         streakHolder = (LinearLayout) findViewById(R.id.streakHolder);
         dailyHolder = (LinearLayout) findViewById(R.id.dailyHolder);
         liveHolder = (LinearLayout) findViewById(R.id.liveHolder);
-        btnAdminLive = (Button) findViewById(R.id.btnAdminLive);
+        try {
+            gridMode = getSharedPreferences("mk_ui", MODE_PRIVATE).getBoolean("course_grid", false);
+        } catch (Exception ignored) {
+        }
+        buildAdminPanel();
+        buildCourseToggle();
         Anim.cascadeChildren((ViewGroup) container.getParent(), 0);
         Button btnProfile = (Button) findViewById(R.id.btnProfile);
         Button btnLogout = (Button) findViewById(R.id.btnLogout);
@@ -165,48 +166,6 @@ public class DashboardActivity extends MkActivity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(DashboardActivity.this, ChatListActivity.class));
-            }
-        });
-
-        btnAdminAdd.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, AddVideoActivity.class));
-            }
-        });
-
-        btnAdminAi.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, AiStudioActivity.class));
-            }
-        });
-
-        btnAdminLive.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, LiveClassesActivity.class));
-            }
-        });
-
-        btnAdminAddCourse.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(DashboardActivity.this, AddCourseActivity.class));
-            }
-        });
-
-        btnAdminPremium.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                askPremiumEmail();
-            }
-        });
-
-        btnAdminPrice.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                askPremiumPrice();
             }
         });
 
@@ -287,13 +246,8 @@ public class DashboardActivity extends MkActivity {
         tvProfession.setText(who);
         tvAdminBadge.setVisibility(admin ? View.VISIBLE : View.GONE);
         int adminVis = admin ? View.VISIBLE : View.GONE;
-        btnAdminPremium.setVisibility(adminVis);
-        btnAdminAdd.setVisibility(adminVis);
-        btnAdminAddCourse.setVisibility(adminVis);
-        btnAdminLive.setVisibility(adminVis);
-        btnAdminAi.setVisibility(adminVis);
-        btnAdminPrice.setVisibility(adminVis);
-        btnAdminPrice.setText("Admin: premium price (" + PremiumActivity.formatPrice(session.premiumPrice()) + ")");
+        adminHolder.setVisibility(adminVis);
+        if (tvAdminPrice != null) tvAdminPrice.setText(PremiumActivity.formatPrice(session.premiumPrice()));
         AvatarLoader.show(this, ivAvatar, session);
 
         boolean incomplete = session.photoUrl().length() == 0 || session.profession().length() == 0;
@@ -417,7 +371,7 @@ public class DashboardActivity extends MkActivity {
         if (n == 0) {
             tvStatProgress.setText("0%");
             showCoursesMessage(session.isAdmin()
-                    ? "No courses yet. Tap \"Admin: add a course\" to create the first one."
+                    ? "No courses yet. Tap \"Add a course\" in the Admin console to create the first one."
                     : "No courses yet. Check back soon.", false);
             return;
         }
@@ -428,16 +382,44 @@ public class DashboardActivity extends MkActivity {
         } else {
             container.setLayoutTransition(null);
         }
+        int total = fillCourses();
+        Anim.countUp(tvStatProgress, total / n, "%");
+    }
+
+    /** Draws the courses as a list or as a 2-column grid (the student's choice). Returns the progress sum. */
+    private int fillCourses() {
         container.removeAllViews();
         int total = 0;
-        for (int i = 0; i < n; i++) {
+        List<View> views = new ArrayList<View>();
+        for (int i = 0; i < courses.length(); i++) {
             JSONObject c = courses.optJSONObject(i);
             if (c == null) continue;
             int progress = session.getProgress("c" + c.optInt("id"));
             total += progress;
-            container.addView(buildCourseCard(c, progress));
+            views.add(gridMode ? buildCourseTile(c, progress) : buildCourseCard(c, progress));
         }
-        Anim.countUp(tvStatProgress, total / n, "%");
+        if (!gridMode) {
+            for (View v : views) container.addView(v);
+        } else {
+            for (int i = 0; i < views.size(); i += 2) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setBaselineAligned(false);
+                row.addView(views.get(i));
+                if (i + 1 < views.size()) {
+                    row.addView(views.get(i + 1));
+                } else {
+                    View spacer = new View(this);
+                    LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, 1, 1f);
+                    sp.leftMargin = dp(5);
+                    sp.rightMargin = dp(5);
+                    row.addView(spacer, sp);
+                }
+                container.addView(row, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+        }
+        return total;
     }
 
     /** The red number on the bell: unread notifications in the server inbox. */
@@ -601,12 +583,21 @@ public class DashboardActivity extends MkActivity {
         });
 
         TextView label = new TextView(this);
-        label.setText((state == LiveUtil.LIVE ? "\u25CF " : "\uD83C\uDFA5 ")
+        label.setText((state == LiveUtil.LIVE ? "\u25CF " : "")
                 + LanguageManager.tr(this, state == LiveUtil.LIVE ? "Live now" : "Next live class"));
         label.setTextSize(12);
         label.setTypeface(null, Typeface.BOLD);
         label.setTextColor(state == LiveUtil.LIVE ? 0xFFFFB3BE : 0xFFD2DDF8);
-        card.addView(label);
+        LinearLayout labelRow = new LinearLayout(this);
+        labelRow.setOrientation(LinearLayout.HORIZONTAL);
+        labelRow.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView meetIcon = new ImageView(this);
+        meetIcon.setImageResource(R.drawable.ic_google_meet);
+        LinearLayout.LayoutParams mip = new LinearLayout.LayoutParams(dp(22), dp(22));
+        mip.rightMargin = dp(8);
+        labelRow.addView(meetIcon, mip);
+        labelRow.addView(label);
+        card.addView(labelRow);
 
         TextView title = new TextView(this);
         title.setText(next.optString("title", ""));
@@ -1022,17 +1013,25 @@ public class DashboardActivity extends MkActivity {
         }
         card.addView(col);
 
-        // Round arrow button on the right (gold when the course is locked).
-        TextView go = new TextView(this);
-        go.setText(locked ? "\uD83D\uDD12" : "\u203A");
-        go.setGravity(Gravity.CENTER);
-        go.setTextSize(locked ? 14 : 22);
-        go.setTextColor(getResources().getColor(locked ? R.color.pro_gold : R.color.primary));
-        go.setIncludeFontPadding(false);
-        go.setBackgroundResource(locked ? R.drawable.bg_circle_gold_soft : R.drawable.bg_circle_soft);
+        // Round arrow button on the right (the lock picture when the course is locked).
         LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(dp(34), dp(34));
         goLp.leftMargin = dp(8);
-        card.addView(go, goLp);
+        if (locked) {
+            ImageView lockIv = new ImageView(this);
+            lockIv.setImageResource(R.drawable.ic_lock_pro);
+            lockIv.setBackgroundResource(R.drawable.bg_circle_gold_soft);
+            lockIv.setPadding(dp(7), dp(7), dp(7), dp(7));
+            card.addView(lockIv, goLp);
+        } else {
+            TextView go = new TextView(this);
+            go.setText("\u203A");
+            go.setGravity(Gravity.CENTER);
+            go.setTextSize(22);
+            go.setTextColor(getResources().getColor(R.color.primary));
+            go.setIncludeFontPadding(false);
+            go.setBackgroundResource(R.drawable.bg_circle_soft);
+            card.addView(go, goLp);
+        }
 
         card.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1047,6 +1046,449 @@ public class DashboardActivity extends MkActivity {
             }
         });
         return card;
+    }
+
+
+    // =====================================================================
+    //  Admin console
+    // =====================================================================
+
+    private android.graphics.drawable.GradientDrawable rounded(int fill, int radiusDp, int strokeColor) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(radiusDp));
+        if (strokeColor != 0) g.setStroke(dp(1), strokeColor);
+        return g;
+    }
+
+    private void buildAdminPanel() {
+        adminHolder.removeAllViews();
+
+        // Title row
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        TextView t1 = new TextView(this);
+        t1.setText(LanguageManager.tr(this, "Admin console"));
+        t1.setTextSize(20);
+        t1.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t1.setTextColor(getResources().getColor(R.color.text_dark));
+        titles.addView(t1);
+        TextView t2 = new TextView(this);
+        t2.setText(LanguageManager.tr(this, "Everything you manage, in one place"));
+        t2.setTextSize(13);
+        t2.setTextColor(getResources().getColor(R.color.text_muted));
+        t2.setPadding(0, dp(2), 0, 0);
+        titles.addView(t2);
+        head.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView chip = new TextView(this);
+        chip.setText("ADMIN");
+        chip.setTextSize(11);
+        chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        chip.setTextColor(0xFFFFFFFF);
+        chip.setBackground(rounded(getResources().getColor(R.color.primary), 12, 0));
+        chip.setPadding(dp(10), dp(4), dp(10), dp(4));
+        head.addView(chip);
+        adminHolder.addView(head);
+
+        // Hero: AI Studio
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.HORIZONTAL);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setBackgroundResource(R.drawable.bg_ai_card);
+        hero.setElevation(dp(3));
+        hero.setPadding(dp(16), dp(16), dp(14), dp(16));
+        hero.setClickable(true);
+        TextView spark = new TextView(this);
+        spark.setText("\u2728");
+        spark.setTextSize(24);
+        spark.setGravity(Gravity.CENTER);
+        spark.setIncludeFontPadding(false);
+        spark.setBackground(rounded(0x26FFFFFF, 18, 0));
+        hero.addView(spark, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        LinearLayout ht = new LinearLayout(this);
+        ht.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams htLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        htLp.leftMargin = dp(14);
+        TextView h1 = new TextView(this);
+        h1.setText(LanguageManager.tr(this, "AI Studio"));
+        h1.setTextSize(17);
+        h1.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        h1.setTextColor(0xFFFFFFFF);
+        ht.addView(h1);
+        TextView h2 = new TextView(this);
+        h2.setText(LanguageManager.tr(this, "Build a whole course with AI in minutes"));
+        h2.setTextSize(13);
+        h2.setTextColor(getResources().getColor(R.color.on_dark_muted));
+        h2.setPadding(0, dp(2), 0, 0);
+        ht.addView(h2);
+        hero.addView(ht, htLp);
+        TextView arrow = new TextView(this);
+        arrow.setText("\u203A");
+        arrow.setTextSize(28);
+        arrow.setTextColor(0xFFFFFFFF);
+        hero.addView(arrow);
+        hero.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, AiStudioActivity.class));
+            }
+        });
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        heroLp.topMargin = dp(14);
+        adminHolder.addView(hero, heroLp);
+
+        // Tiles, two per row
+        View[] tiles = new View[6];
+        tiles[0] = adminTile(R.drawable.ic_add_custom, 0xFFE8EEFF, "Add a course", "Create a new course",
+                new Intent(this, AddCourseActivity.class), null);
+        tiles[1] = adminTile(R.drawable.ic_video_custom, 0xFFFFE9ED, "Add a video", "Upload a lesson",
+                new Intent(this, AddVideoActivity.class), null);
+        tiles[2] = adminTile(R.drawable.ic_google_meet, 0xFFEFF6FF, "Live classes", "Schedule on Google Meet",
+                new Intent(this, LiveClassesActivity.class), null);
+        tiles[3] = adminTile(R.drawable.ic_certificate_custom, 0xFFFFF3DC, "Premium access", "Activate a student",
+                null, new Runnable() {
+                    @Override
+                    public void run() {
+                        askPremiumEmail();
+                    }
+                });
+        tiles[4] = adminTile(R.drawable.ic_payment_custom, 0xFFE6F5EE, "Premium price",
+                PremiumActivity.formatPrice(session.premiumPrice()), null, new Runnable() {
+                    @Override
+                    public void run() {
+                        askPremiumPrice();
+                    }
+                });
+        tvAdminPrice = (TextView) tiles[4].getTag();
+        tiles[5] = adminTile(R.drawable.ic_book_custom, 0xFFEAF0FF, "Book orders", "Physical copy requests",
+                new Intent(this, BookOrdersActivity.class), null);
+        for (int i = 0; i < tiles.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setBaselineAligned(false);
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            l.rightMargin = dp(6);
+            row.addView(tiles[i], l);
+            LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            r.leftMargin = dp(6);
+            row.addView(tiles[i + 1], r);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.topMargin = dp(12);
+            adminHolder.addView(row, rowLp);
+        }
+        Anim.attachPress(adminHolder);
+    }
+
+    /** One square tile of the admin console. The caption TextView is kept in the tile's tag. */
+    private View adminTile(int icon, int chipColor, String label, String caption,
+                           final Intent go, final Runnable action) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setBackground(rounded(0xFFFFFFFF, 22, getResources().getColor(R.color.card_border)));
+        tile.setElevation(dp(2));
+        tile.setPadding(dp(14), dp(14), dp(12), dp(14));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+
+        ImageView chip = new ImageView(this);
+        chip.setImageResource(icon);
+        chip.setBackground(rounded(chipColor, 14, 0));
+        chip.setPadding(dp(10), dp(10), dp(10), dp(10));
+        tile.addView(chip, new LinearLayout.LayoutParams(dp(46), dp(46)));
+
+        TextView tl = new TextView(this);
+        tl.setText(LanguageManager.tr(this, label));
+        tl.setTextSize(15.5f);
+        tl.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tl.setTextColor(getResources().getColor(R.color.text_dark));
+        tl.setMaxLines(2);
+        tl.setPadding(0, dp(12), 0, 0);
+        tile.addView(tl);
+
+        TextView tc = new TextView(this);
+        tc.setText(go == null && action != null && "Premium price".equals(label)
+                ? caption : LanguageManager.tr(this, caption));
+        tc.setTextSize(12.5f);
+        tc.setTextColor(getResources().getColor(R.color.text_muted));
+        tc.setMaxLines(2);
+        tc.setPadding(0, dp(2), 0, 0);
+        tile.addView(tc);
+        tile.setTag(tc);
+
+        tile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (go != null) startActivity(go);
+                else if (action != null) action.run();
+            }
+        });
+        return tile;
+    }
+
+    // =====================================================================
+    //  Courses: list / grid switch
+    // =====================================================================
+
+    /** Small icon for the list / grid switch: three bars or four squares. */
+    private static class ViewModeIcon extends View {
+        private final boolean grid;
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        ViewModeIcon(android.content.Context c, boolean grid) {
+            super(c);
+            this.grid = grid;
+        }
+
+        void setColor(int color) {
+            paint.setColor(color);
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            float w = getWidth(), h = getHeight();
+            float size = Math.min(w, h) * 0.46f;
+            float x0 = (w - size) / 2f, y0 = (h - size) / 2f;
+            android.graphics.RectF r = new android.graphics.RectF();
+            if (grid) {
+                float gap = size * 0.16f, sq = (size - gap) / 2f;
+                for (int a = 0; a < 2; a++) {
+                    for (int b = 0; b < 2; b++) {
+                        r.set(x0 + b * (sq + gap), y0 + a * (sq + gap),
+                                x0 + b * (sq + gap) + sq, y0 + a * (sq + gap) + sq);
+                        cv.drawRoundRect(r, sq * 0.28f, sq * 0.28f, paint);
+                    }
+                }
+            } else {
+                float bar = size * 0.2f, gap = (size - 3 * bar) / 2f;
+                for (int i = 0; i < 3; i++) {
+                    r.set(x0, y0 + i * (bar + gap), x0 + size, y0 + i * (bar + gap) + bar);
+                    cv.drawRoundRect(r, bar / 2f, bar / 2f, paint);
+                }
+            }
+        }
+    }
+
+    private ViewModeIcon iconList;
+    private ViewModeIcon iconGrid;
+    private FrameLayout cellList;
+    private FrameLayout cellGrid;
+
+    private void buildCourseToggle() {
+        courseToggle.removeAllViews();
+        courseToggle.setBackground(rounded(0xFFE8EEFF, 18, 0));
+        courseToggle.setPadding(dp(3), dp(3), dp(3), dp(3));
+        iconList = new ViewModeIcon(this, false);
+        iconGrid = new ViewModeIcon(this, true);
+        cellList = toggleCell(iconList, "List view");
+        cellGrid = toggleCell(iconGrid, "Grid view");
+        courseToggle.addView(cellList);
+        courseToggle.addView(cellGrid);
+        cellList.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setGridMode(false);
+            }
+        });
+        cellGrid.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setGridMode(true);
+            }
+        });
+        paintToggle();
+    }
+
+    private FrameLayout toggleCell(ViewModeIcon icon, String description) {
+        FrameLayout cell = new FrameLayout(this);
+        cell.setClickable(true);
+        cell.setContentDescription(LanguageManager.tr(this, description));
+        cell.addView(icon, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        cell.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(34)));
+        return cell;
+    }
+
+    private void paintToggle() {
+        int on = getResources().getColor(R.color.primary);
+        cellList.setBackground(gridMode ? null : rounded(on, 15, 0));
+        cellGrid.setBackground(gridMode ? rounded(on, 15, 0) : null);
+        iconList.setColor(gridMode ? getResources().getColor(R.color.text_hint) : 0xFFFFFFFF);
+        iconGrid.setColor(gridMode ? 0xFFFFFFFF : getResources().getColor(R.color.text_hint));
+    }
+
+    private void setGridMode(boolean grid) {
+        if (gridMode == grid) return;
+        gridMode = grid;
+        try {
+            getSharedPreferences("mk_ui", MODE_PRIVATE).edit().putBoolean("course_grid", grid).apply();
+        } catch (Exception ignored) {
+        }
+        paintToggle();
+        if (courses.length() > 0) {
+            container.setLayoutTransition(null);
+            fillCourses();
+            container.setAlpha(0f);
+            container.animate().alpha(1f).setDuration(220).start();
+        }
+    }
+
+    /** Grid version of a course: picture on top, then title, progress and (admin) actions. */
+    private View buildCourseTile(final JSONObject course, int progress) {
+        final int id = course.optInt("id");
+        final String title = course.optString("title", "");
+        final boolean paid = course.optBoolean("premium", false);
+        final boolean locked = course.optBoolean("locked", false);
+
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setBackground(rounded(0xFFFFFFFF, 22, getResources().getColor(R.color.card_border)));
+        tile.setElevation(dp(3));
+        tile.setPadding(dp(8), dp(8), dp(8), dp(12));
+        tile.setClickable(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.leftMargin = dp(5);
+        lp.rightMargin = dp(5);
+        lp.bottomMargin = dp(12);
+        tile.setLayoutParams(lp);
+
+        FrameLayout pic = new FrameLayout(this);
+        ImageView iv = new RoundedImageView(this, 16);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Bitmap placeholder = ImageUtil.tile(title, 300);
+        JSONArray imgs = course.optJSONArray("images");
+        String thumb = "";
+        if (imgs != null && imgs.length() > 0) {
+            JSONObject first = imgs.optJSONObject(0);
+            if (first != null) thumb = first.optString("thumb", "");
+        }
+        if (thumb.length() > 0) {
+            ImageLoader.load(this, iv, thumb, 420, placeholder);
+        } else {
+            iv.setImageBitmap(placeholder);
+        }
+        pic.addView(iv, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (paid || session.isAdmin()) {
+            TextView badge = ProBadge.create(this, paid);
+            FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.RIGHT);
+            bl.topMargin = dp(6);
+            bl.rightMargin = dp(6);
+            pic.addView(badge, bl);
+        }
+        if (locked) {
+            ImageView lock = new ImageView(this);
+            lock.setImageResource(R.drawable.ic_lock_pro);
+            lock.setPadding(dp(5), dp(5), dp(5), dp(5));
+            lock.setBackground(rounded(0xF2FFFFFF, 14, 0));
+            FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(dp(32), dp(32),
+                    Gravity.BOTTOM | Gravity.LEFT);
+            ll.bottomMargin = dp(6);
+            ll.leftMargin = dp(6);
+            pic.addView(lock, ll);
+        }
+        tile.addView(pic, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(104)));
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(title);
+        tvTitle.setTextSize(15);
+        tvTitle.setTextColor(getResources().getColor(R.color.text_dark));
+        tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tvTitle.setMinLines(2);
+        tvTitle.setMaxLines(2);
+        tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tvTitle.setPadding(dp(4), dp(10), dp(4), 0);
+        tile.addView(tvTitle);
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(dp(4), 0, dp(4), 0);
+        if (locked) {
+            TextView tvLock = new TextView(this);
+            tvLock.setText(LanguageManager.tr(this, "Unlock with PRO"));
+            tvLock.setTextSize(12.5f);
+            tvLock.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            tvLock.setTextColor(getResources().getColor(R.color.pro_gold));
+            tvLock.setPadding(0, dp(8), 0, 0);
+            info.addView(tvLock);
+        } else {
+            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setProgressDrawable(getResources().getDrawable(R.drawable.progress_course));
+            bar.setMax(100);
+            bar.setProgress(progress);
+            Anim.progress(bar, progress);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(5));
+            barLp.topMargin = dp(10);
+            info.addView(bar, barLp);
+            TextView st = new TextView(this);
+            st.setTextSize(12);
+            st.setPadding(0, dp(5), 0, 0);
+            if (progress >= 100) {
+                st.setText(LanguageManager.tr(this, "Completed"));
+                st.setTextColor(getResources().getColor(R.color.success));
+                st.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            } else if (progress <= 0) {
+                st.setText(LanguageManager.tr(this, "Not started"));
+                st.setTextColor(getResources().getColor(R.color.text_hint));
+            } else {
+                st.setText(progress + "%");
+                st.setTextColor(getResources().getColor(R.color.primary));
+                st.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            }
+            info.addView(st);
+        }
+        if (session.isAdmin()) {
+            LinearLayout adminRow = new LinearLayout(this);
+            adminRow.setOrientation(LinearLayout.HORIZONTAL);
+            TextView tg = new TextView(this);
+            tg.setText(LanguageManager.tr(this, paid ? "Make FREE" : "Make PRO"));
+            tg.setTextSize(12);
+            tg.setTextColor(getResources().getColor(R.color.primary));
+            tg.setPadding(0, dp(8), dp(14), dp(2));
+            tg.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    setCoursePremium(id, !paid);
+                }
+            });
+            adminRow.addView(tg);
+            TextView del = new TextView(this);
+            del.setText(LanguageManager.tr(this, "Delete"));
+            del.setTextSize(12);
+            del.setTextColor(getResources().getColor(R.color.accent));
+            del.setPadding(0, dp(8), 0, dp(2));
+            del.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    confirmDelete(id, title);
+                }
+            });
+            adminRow.addView(del);
+            info.addView(adminRow);
+        }
+        tile.addView(info);
+
+        tile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (course.optBoolean("locked", false)) {
+                    PremiumActivity.open(DashboardActivity.this, title);
+                    return;
+                }
+                Intent i = new Intent(DashboardActivity.this, CourseActivity.class);
+                i.putExtra(CourseActivity.EXTRA_COURSE, course.toString());
+                startActivity(i);
+            }
+        });
+        return tile;
     }
 
     /** Admin: switches a course between FREE and PRO. */
@@ -1147,8 +1589,7 @@ public class DashboardActivity extends MkActivity {
                     public void run() {
                         if (newPrice > 0) {
                             session.setPremiumPrice(newPrice);
-                            btnAdminPrice.setText("Admin: premium price ("
-                                    + PremiumActivity.formatPrice(newPrice) + ")");
+                            if (tvAdminPrice != null) tvAdminPrice.setText(PremiumActivity.formatPrice(newPrice));
                         }
                         Toast.makeText(DashboardActivity.this, LanguageManager.tr(DashboardActivity.this, shown) , Toast.LENGTH_LONG).show();
                     }

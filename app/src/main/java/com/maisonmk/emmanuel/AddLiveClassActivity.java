@@ -19,7 +19,7 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Admin: schedule a live class (or edit one) by pasting a Zoom / Meet / Jitsi link. */
+/** Admin: schedule a live class (or edit one) by pasting a Google Meet link. */
 public class AddLiveClassActivity extends MkActivity {
 
     private Session session;
@@ -207,8 +207,9 @@ public class AddLiveClassActivity extends MkActivity {
             problem("Please enter a title for the class.");
             return;
         }
-        if (link.length() < 6) {
-            problem("Please paste the meeting link (Zoom, Google Meet, Jitsi ...).");
+        String lowLink = link.toLowerCase(java.util.Locale.ROOT);
+        if (!(lowLink.contains("meet.google.com/") || lowLink.contains("g.co/meet/"))) {
+            problem("Please paste a Google Meet link (meet.google.com/...).");
             return;
         }
         if (dur < 10 || dur > 480) {

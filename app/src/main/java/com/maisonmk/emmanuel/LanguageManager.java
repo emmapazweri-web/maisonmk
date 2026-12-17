@@ -66,7 +66,7 @@ public final class LanguageManager {
         add("11. Changes", "11. Modifications", "11. Changes", "11. Mabadiliko", "11. Ihindurwa");
         add("12. Privacy", "12. Confidentialité", "12. Privacy", "12. Faragha", "12. Ibanga");
         add("13. Contact", "13. Contact", "13. Contact", "13. Mawasiliano", "13. Aho twoboneka");
-        add("Time to study 📚", "C’est l’heure d’étudier 📚", "Time to study 📚", "Wakati wa kujifunza 📚", "Ni igihe co kwiga 📚");
+        add("Time to study", "C’est l’heure d’étudier", "Time to study", "Wakati wa kujifunza", "Ni igihe co kwiga");
         add("Your courses are waiting. Start a lesson for a few minutes.", "Vos cours vous attendent. Commencez une leçon pendant quelques minutes.", "Your courses are waiting. Start a lesson for a few minutes.", "Kozi zako zinakusubiri. Anza somo kwa dakika chache.", "Inyigisho zawe zirakurindiriye. Tangura isomo mu minuta mike.");
         add("Small steps, big results", "De petits pas, de grands résultats", "Small steps, big results", "Hatua ndogo, matokeo makubwa", "Intambwe nto, ivyiza bikomeye");
         add("Open a video or a document and start a new streak.", "Ouvrez une vidéo ou un document et commencez une nouvelle série.", "Open a video or a document and start a new streak.", "Fungua video au hati na uanze mfululizo mpya.", "Fungura video canke inyandiko utangure uruhererekane rushasha.");
@@ -277,6 +277,19 @@ public final class LanguageManager {
         add("Courses", "Cours", "Courses", "Kozi", "Inyigisho");
         add("Courses", "Cours", "Courses", "Kozi", "Inyigisho");
         add("COURSES", "COURS", "COURSES", "KOZI", "INYIGISHO");
+        add("Admin console", "Console administrateur", "Admin console", "Kituo cha msimamizi", "Umuyobozi: ikibanza c'imirimo");
+        add("Everything you manage, in one place", "Tout ce que vous gérez, au même endroit", "Everything you manage, in one place", "Kila unachosimamia, mahali pamoja", "Vyose uyobora, ahantu hamwe");
+        add("AI Studio", "Studio IA", "AI Studio", "Studio ya AI", "Studio ya AI");
+        add("Build a whole course with AI in minutes", "Créez un cours complet avec l'IA en quelques minutes", "Build a whole course with AI in minutes", "Tengeneza kozi nzima kwa AI ndani ya dakika", "Tegura isomo ryose na AI mu miniti nkeya");
+        add("Create a new course", "Créer un nouveau cours", "Create a new course", "Tengeneza kozi mpya", "Tegura inyigisho nshasha");
+        add("Add a video", "Ajouter une vidéo", "Add a video", "Ongeza video", "Ongerako video");
+        add("Upload a lesson", "Téléverser une leçon", "Upload a lesson", "Pakia somo", "Shiraho isomo");
+        add("Schedule on Google Meet", "Planifier sur Google Meet", "Schedule on Google Meet", "Panga kwenye Google Meet", "Teganya kuri Google Meet");
+        add("Activate a student", "Activer un étudiant", "Activate a student", "Washa mwanafunzi", "Fungurira umunyeshure");
+        add("Book orders", "Commandes de livres", "Book orders", "Maagizo ya vitabu", "Ibitabu vyasavwe");
+        add("List view", "Vue en liste", "List view", "Mwonekano wa orodha", "Ishusho y'urutonde");
+        add("Grid view", "Vue en grille", "Grid view", "Mwonekano wa gridi", "Ishusho y'amakare");
+        add("No courses yet. Tap \"Add a course\" in the Admin console to create the first one.", "Aucun cours pour le moment. Touchez « Ajouter un cours » dans la console administrateur pour créer le premier.", "No courses yet. Tap \"Add a course\" in the Admin console to create the first one.", "Hakuna kozi bado. Gusa \"Ongeza kozi\" kwenye kituo cha msimamizi kutengeneza ya kwanza.", "Nta nyigisho zihari. Kanda \"Ongerako inyigisho\" mu kibanza c'umuyobozi kugira utegure iya mbere.");
         add("My courses", "Mes cours", "My courses", "Kozi zangu", "Inyigisho zanje");
         add("Course title", "Titre du cours", "Course title", "Jina la kozi", "Izina ry'inyigisho");
         add("Add a course", "Ajouter un cours", "Add a course", "Ongeza kozi", "Ongerako inyigisho");
@@ -444,9 +457,9 @@ public final class LanguageManager {
         add("No app can open this link.", "Aucune application ne peut ouvrir ce lien.", "No app can open this link.", "Hakuna programu inayoweza kufungua kiungo hiki.", "Nta porogaramu ishobora gufungura iri huriro.");
         add("Schedule a live class", "Programmer un cours en direct", "Schedule a live class", "Panga darasa la moja kwa moja", "Tegura isomo rya live");
         add("Edit live class", "Modifier le cours en direct", "Edit live class", "Hariri darasa la moja kwa moja", "Hindura isomo rya live");
-        add("Create the meeting in Zoom, Google Meet or Jitsi, then paste its link here. Students are notified and get a reminder.", "Créez la réunion dans Zoom, Google Meet ou Jitsi, puis collez son lien ici. Les étudiants sont notifiés et reçoivent un rappel.", "Create the meeting in Zoom, Google Meet or Jitsi, then paste its link here. Students are notified and get a reminder.", "Tengeneza mkutano kwenye Zoom, Google Meet au Jitsi, kisha bandika kiungo chake hapa. Wanafunzi wanaarifiwa na kupata kikumbusho.", "Tegura inama muri Zoom, Google Meet canke Jitsi, hanyuma ushire ihuriro ryayo hano. Abanyeshure bamenyeshwa kandi bibutswa.");
+        add("Create the meeting in Google Meet, then paste its link here. Students are notified and get a reminder.", "Créez la réunion dans Google Meet, puis collez son lien ici. Les étudiants sont notifiés et reçoivent un rappel.", "Create the meeting in Google Meet, then paste its link here. Students are notified and get a reminder.", "Tengeneza mkutano kwenye Google Meet, kisha bandika kiungo chake hapa. Wanafunzi wanaarifiwa na kupata kikumbusho.", "Tegura inama muri Google Meet, hanyuma ushire ihuriro ryayo hano. Abanyeshure bamenyeshwa kandi bibutswa.");
         add("Class title", "Titre du cours", "Class title", "Kichwa cha darasa", "Umutwe w'isomo");
-        add("Meeting link (https://...)", "Lien de la réunion (https://...)", "Meeting link (https://...)", "Kiungo cha mkutano (https://...)", "Ihuriro ry'inama (https://...)");
+        add("Google Meet link (https://meet.google.com/...)", "Lien Google Meet (https://meet.google.com/...)", "Google Meet link (https://meet.google.com/...)", "Kiungo cha Google Meet (https://meet.google.com/...)", "Ihuriro rya Google Meet (https://meet.google.com/...)");
         add("Date and time (your phone's time zone)", "Date et heure (fuseau horaire de votre téléphone)", "Date and time (your phone's time zone)", "Tarehe na saa (saa za simu yako)", "Itariki n'isaha (isaha y'ikoresha ryawe)");
         add("Duration in minutes (default 60)", "Durée en minutes (60 par défaut)", "Duration in minutes (default 60)", "Muda kwa dakika (kawaida 60)", "Igihe mu minota (isanzwe 60)");
         add("Course (optional): none", "Cours (facultatif) : aucun", "Course (optional): none", "Kozi (hiari): hakuna", "Inyigisho (si ngombwa): nta");
@@ -460,8 +473,8 @@ public final class LanguageManager {
         add("Class updated.", "Cours mis à jour.", "Class updated.", "Darasa limesasishwa.", "Isomo ryahinduwe.");
         add("Class scheduled. Students were notified.", "Cours programmé. Les étudiants ont été notifiés.", "Class scheduled. Students were notified.", "Darasa limepangwa. Wanafunzi wamearifiwa.", "Isomo ryateguwe. Abanyeshure bamenyeshejwe.");
         add("Please enter a title for the class.", "Veuillez saisir un titre pour le cours.", "Please enter a title for the class.", "Tafadhali weka kichwa cha darasa.", "Nimushire umutwe w'isomo.");
-        add("Please paste the meeting link (Zoom, Google Meet, Jitsi ...).", "Veuillez coller le lien de la réunion (Zoom, Google Meet, Jitsi ...).", "Please paste the meeting link (Zoom, Google Meet, Jitsi ...).", "Tafadhali bandika kiungo cha mkutano (Zoom, Google Meet, Jitsi ...).", "Nimushire ihuriro ry'inama (Zoom, Google Meet, Jitsi ...).");
-        add("Please paste a valid class link (Zoom, Google Meet, Jitsi ...).", "Veuillez coller un lien de cours valide (Zoom, Google Meet, Jitsi ...).", "Please paste a valid class link (Zoom, Google Meet, Jitsi ...).", "Tafadhali bandika kiungo sahihi cha darasa (Zoom, Google Meet, Jitsi ...).", "Nimushire ihuriro ry'isomo ryemewe (Zoom, Google Meet, Jitsi ...).");
+        add("Please paste a Google Meet link (meet.google.com/...).", "Veuillez coller un lien Google Meet (meet.google.com/...).", "Please paste a Google Meet link (meet.google.com/...).", "Tafadhali bandika kiungo cha Google Meet (meet.google.com/...).", "Nimushire ihuriro rya Google Meet (meet.google.com/...).");
+        add("Please paste a valid Google Meet link (meet.google.com/...).", "Veuillez coller un lien Google Meet valide (meet.google.com/...).", "Please paste a valid Google Meet link (meet.google.com/...).", "Tafadhali bandika kiungo sahihi cha Google Meet (meet.google.com/...).", "Nimushire ihuriro rya Google Meet ryemewe (meet.google.com/...).");
         add("Please choose the date and time of the class.", "Veuillez choisir la date et l'heure du cours.", "Please choose the date and time of the class.", "Tafadhali chagua tarehe na saa ya darasa.", "Nimutoranye itariki n'isaha y'isomo.");
         add("The duration must be between 10 and 480 minutes.", "La durée doit être comprise entre 10 et 480 minutes.", "The duration must be between 10 and 480 minutes.", "Muda lazima uwe kati ya dakika 10 na 480.", "Igihe gikwiye kuba hagati y'iminota 10 na 480.");
         add("This time is already in the past. Please choose a future time.", "Cette heure est déjà passée. Veuillez choisir une heure future.", "This time is already in the past. Please choose a future time.", "Muda huu umeshapita. Tafadhali chagua muda ujao.", "Iyi saha yarahise. Nimutoranye isaha izoza.");
@@ -843,12 +856,12 @@ public final class LanguageManager {
         if (exact != null) return exact[index];
 
         // Localize dynamic status lines while retaining numbers and user-authored names.
-        Matcher reminderStreak = Pattern.compile("^Keep your (\\d+)-day streak alive 🔥$").matcher(value);
+        Matcher reminderStreak = Pattern.compile("^Keep your (\\d+)-day streak alive$").matcher(value);
         if (reminderStreak.matches()) {
             String n = reminderStreak.group(1);
-            if ("fr".equals(code)) return "Préservez votre série de " + n + " jours 🔥";
-            if ("sw".equals(code)) return "Endelea na mfululizo wako wa siku " + n + " 🔥";
-            if ("rn".equals(code)) return "Bandanya uruhererekane rw'imisi " + n + " 🔥";
+            if ("fr".equals(code)) return "Préservez votre série de " + n + " jours";
+            if ("sw".equals(code)) return "Endelea na mfululizo wako wa siku " + n + "";
+            if ("rn".equals(code)) return "Bandanya uruhererekane rw'imisi " + n + "";
         }
         Matcher chatAccessibility = Pattern.compile("^Chat, (\\d+) unread$").matcher(value);
         if (chatAccessibility.matches()) {
@@ -1201,7 +1214,14 @@ public final class LanguageManager {
             CharSequence current = text.getText();
             if (!TextUtils.isEmpty(current)) {
                 CharSequence translated = translateTracked(text, R.id.locale_original_text, current, context);
-                if (!TextUtils.equals(current, translated)) text.setText(translated);
+                CharSequence shown = Ico.convert(text, translated);      // emoji -> our own vector icons
+                if (shown != translated) {
+                    Object tag = text.getTag(R.id.locale_original_text);
+                    if (tag instanceof TrackedText) {
+                        text.setTag(R.id.locale_original_text, new TrackedText(((TrackedText) tag).source, shown));
+                    }
+                }
+                if (!TextUtils.equals(current, shown)) text.setText(shown);
             }
             if (text instanceof EditText) {
                 CharSequence hint = text.getHint();

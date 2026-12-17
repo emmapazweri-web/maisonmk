@@ -69,7 +69,7 @@ public final class LiveUtil {
         return pre + days + " " + LanguageManager.tr(c, days == 1 ? "day" : "days");
     }
 
-    /** Opens the Zoom / Meet / Jitsi link in whatever app or browser handles it. */
+    /** Opens the Google Meet link (the Meet app if installed, otherwise the browser). */
     public static void join(Activity a, String link) {
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link));

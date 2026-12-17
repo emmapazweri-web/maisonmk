@@ -393,89 +393,41 @@
             app:iconTint="@color/primary"
             />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminAdd"
-            style="@style/OutlineButton"
+        <!-- Admin console (built by DashboardActivity, admins only) -->
+        <LinearLayout
+            android:id="@+id/adminHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginLeft="20dp"
             android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="Admin: add a video"
-            android:visibility="gone"
-            app:icon="@drawable/ic_add_custom"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            app:iconTint="@color/primary"
-            />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminAi"
-            style="@style/PillButton"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="&#10024;  AI Studio: build a whole course"
+            android:layout_marginTop="22dp"
+            android:orientation="vertical"
             android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminLive"
-            style="@style/OutlineButton"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="Admin: live classes"
-            android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminAddCourse"
-            style="@style/OutlineButton"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="Admin: add a course"
-            android:visibility="gone"
-            app:icon="@drawable/ic_book_custom"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            app:iconTint="@color/primary"
-            />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminPremium"
-            style="@style/OutlineButton"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="Admin: activate premium for a student"
-            android:visibility="gone"
-            app:icon="@drawable/ic_certificate_custom"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            app:iconTint="@color/primary"
-            />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAdminPrice"
-            style="@style/OutlineButton"
-            android:layout_marginLeft="20dp"
-            android:layout_marginRight="20dp"
-            android:layout_marginTop="10dp"
-            android:text="Admin: premium price"
-            android:visibility="gone"
-            app:icon="@drawable/ic_payment_custom"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            app:iconTint="@color/primary"
-            />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="22dp"
+            android:layout_marginRight="20dp"
             android:layout_marginTop="26dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="My courses"
-            android:textColor="@color/text_dark"
-            android:textSize="22sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="My courses"
+                android:textColor="@color/text_dark"
+                android:textSize="22sp" />
+
+            <LinearLayout
+                android:id="@+id/courseToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/courseContainer"
