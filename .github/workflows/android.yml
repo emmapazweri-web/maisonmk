@@ -42,20 +42,20 @@ jobs:
           echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/maisonmk.p12"
           echo "MK_KEYSTORE_FILE=$RUNNER_TEMP/maisonmk.p12" >> "$GITHUB_ENV"
 
-      - name: Build debug APK
+      - name: Build release APK
         env:
           MK_KEYSTORE_PASSWORD: ${{ secrets.MK_KEYSTORE_PASSWORD }}
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleRelease --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MaisonMK-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: MaisonMK-release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Attach APK to GitHub release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/*.apk
+          files: app/build/outputs/apk/release/*.apk
