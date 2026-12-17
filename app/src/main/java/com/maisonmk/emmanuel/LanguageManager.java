@@ -1242,6 +1242,5 @@ public final class LanguageManager {
             super.setItems(translated, listener); return this;
         }
         @Override public Builder setView(View view) { LanguageManager.translateTree(view, context); super.setView(view); return this; }
-        @Override public Builder setView(View view, int left, int top, int right, int bottom) { LanguageManager.translateTree(view, context); super.setView(view, left, top, right, bottom); return this; }
     }
 }
