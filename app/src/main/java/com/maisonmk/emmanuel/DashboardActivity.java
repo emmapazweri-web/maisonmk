@@ -48,6 +48,8 @@ public class DashboardActivity extends MkActivity {
     private LinearLayout continueHolder;
     private LinearLayout streakHolder;
     private LinearLayout dailyHolder;
+    private LinearLayout liveHolder;
+    private Button btnAdminLive;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +95,8 @@ public class DashboardActivity extends MkActivity {
         continueHolder = (LinearLayout) findViewById(R.id.continueHolder);
         streakHolder = (LinearLayout) findViewById(R.id.streakHolder);
         dailyHolder = (LinearLayout) findViewById(R.id.dailyHolder);
+        liveHolder = (LinearLayout) findViewById(R.id.liveHolder);
+        btnAdminLive = (Button) findViewById(R.id.btnAdminLive);
         Anim.cascadeChildren((ViewGroup) container.getParent(), 0);
         Button btnProfile = (Button) findViewById(R.id.btnProfile);
         Button btnLogout = (Button) findViewById(R.id.btnLogout);
@@ -178,6 +182,13 @@ public class DashboardActivity extends MkActivity {
             }
         });
 
+        btnAdminLive.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, LiveClassesActivity.class));
+            }
+        });
+
         btnAdminAddCourse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -232,6 +243,7 @@ public class DashboardActivity extends MkActivity {
             }
         });
         loadChatUnread();
+        loadLiveCard();
         loadDailyQuiz();
         loadBellCount();
         LastActivity.pull(this, new Runnable() {
@@ -278,6 +290,7 @@ public class DashboardActivity extends MkActivity {
         btnAdminPremium.setVisibility(adminVis);
         btnAdminAdd.setVisibility(adminVis);
         btnAdminAddCourse.setVisibility(adminVis);
+        btnAdminLive.setVisibility(adminVis);
         btnAdminAi.setVisibility(adminVis);
         btnAdminPrice.setVisibility(adminVis);
         btnAdminPrice.setText("Admin: premium price (" + PremiumActivity.formatPrice(session.premiumPrice()) + ")");
@@ -523,6 +536,117 @@ public class DashboardActivity extends MkActivity {
 
         streakHolder.addView(card, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+
+    /** The "Live class" card: the next class that is running or coming up (hidden when there is none). */
+    private void loadLiveCard() {
+        if (liveHolder == null) return;
+        final String token = session.token();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                JSONArray arr = null;
+                try {
+                    arr = ApiClient.get("live_classes.php", token).getJSONArray("classes");
+                } catch (Exception ignored) {
+                    // offline or server not updated yet: keep what is shown
+                }
+                final JSONArray result = arr;
+                if (result == null) return;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        LiveReminder.sync(DashboardActivity.this, result);
+                        bindLiveCard(result);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void bindLiveCard(JSONArray classes) {
+        liveHolder.removeAllViews();
+        long now = System.currentTimeMillis();
+        JSONObject next = null;
+        for (int i = 0; i < classes.length(); i++) {
+            JSONObject o = classes.optJSONObject(i);
+            if (o == null) continue;
+            if (LiveUtil.state(o.optLong("starts_ts"), o.optInt("duration_min", 60), now) != LiveUtil.ENDED) {
+                next = o;
+                break;
+            }
+        }
+        if (next == null) {
+            liveHolder.setVisibility(View.GONE);
+            return;
+        }
+        final long start = next.optLong("starts_ts");
+        final int dur = next.optInt("duration_min", 60);
+        final String link = next.optString("link", "");
+        final int state = LiveUtil.state(start, dur, now);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_ai_card);
+        card.setElevation(dp(3));
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setClickable(true);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(DashboardActivity.this, LiveClassesActivity.class));
+            }
+        });
+
+        TextView label = new TextView(this);
+        label.setText((state == LiveUtil.LIVE ? "\u25CF " : "\uD83C\uDFA5 ")
+                + LanguageManager.tr(this, state == LiveUtil.LIVE ? "Live now" : "Next live class"));
+        label.setTextSize(12);
+        label.setTypeface(null, Typeface.BOLD);
+        label.setTextColor(state == LiveUtil.LIVE ? 0xFFFFB3BE : 0xFFD2DDF8);
+        card.addView(label);
+
+        TextView title = new TextView(this);
+        title.setText(next.optString("title", ""));
+        title.setTextSize(18);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextColor(0xFFFFFFFF);
+        title.setPadding(0, dp(4), 0, 0);
+        card.addView(title);
+
+        TextView when = new TextView(this);
+        when.setText(LiveUtil.when(this, start, dur) + "\n" + LiveUtil.countdown(this, start, dur, now));
+        when.setTextSize(13);
+        when.setTextColor(0xFFD2DDF8);
+        when.setPadding(0, dp(4), 0, 0);
+        card.addView(when);
+
+        boolean ready = state == LiveUtil.LIVE || state == LiveUtil.OPENING;
+        if (ready) {
+            TextView join = new TextView(this);
+            join.setText(LanguageManager.tr(this, "Join class"));
+            join.setGravity(Gravity.CENTER);
+            join.setTextSize(15);
+            join.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            join.setTextColor(0xFF173B8F);
+            join.setBackgroundColor(0xFFFFFFFF);
+            join.setPadding(dp(12), dp(12), dp(12), dp(12));
+            LinearLayout.LayoutParams jp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            jp.topMargin = dp(12);
+            card.addView(join, jp);
+            join.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    LiveUtil.join(DashboardActivity.this, link);
+                }
+            });
+        }
+        liveHolder.addView(card, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        liveHolder.setVisibility(View.VISIBLE);
     }
 
     /** "Daily quiz": asks the server for today's quiz (made from what is taught) and shows a card. */
@@ -1167,6 +1291,7 @@ public class DashboardActivity extends MkActivity {
     private void clearLocalSession() {
         AvatarLoader.cacheFile(this).delete();
         ChatUtil.clearVoiceCache(this);      // private voice messages must not stay on a shared phone
+        LiveReminder.clear(this);
         Downloads.clearAll(this);
         session.clear();
     }

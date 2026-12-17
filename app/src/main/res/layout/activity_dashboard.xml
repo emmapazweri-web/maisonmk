@@ -264,6 +264,17 @@
             android:layout_marginTop="16dp"
             android:orientation="vertical" />
 
+        <!-- Next live class (filled in by DashboardActivity) -->
+        <LinearLayout
+            android:id="@+id/liveHolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <!-- Daily quiz, made every day from what is taught (filled in by DashboardActivity) -->
         <LinearLayout
             android:id="@+id/dailyHolder"
@@ -403,6 +414,15 @@
             android:layout_marginRight="20dp"
             android:layout_marginTop="10dp"
             android:text="&#10024;  AI Studio: build a whole course"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAdminLive"
+            style="@style/OutlineButton"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="10dp"
+            android:text="Admin: live classes"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton

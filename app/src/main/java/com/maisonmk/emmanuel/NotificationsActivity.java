@@ -258,7 +258,7 @@ public class NotificationsActivity extends MkActivity {
         if ("unread".equals(filter)) return !o.optBoolean("is_read", false);
         if ("chat".equals(filter)) return "chat".equals(type);
         if ("pro".equals(filter)) return "premium".equals(type);
-        return "video".equals(type) || "course".equals(type) || "certificate".equals(type);
+        return "video".equals(type) || "course".equals(type) || "certificate".equals(type) || "live".equals(type);
     }
 
     private void render() {
@@ -388,6 +388,9 @@ public class NotificationsActivity extends MkActivity {
         } else if ("course".equals(type)) {
             symbol = "\uD83D\uDCDA";
             colors = new int[]{0xFF0F766E, 0xFF34B8A8};
+        } else if ("live".equals(type)) {
+            symbol = "\uD83C\uDFA5";
+            colors = new int[]{0xFFC52B43, 0xFFF0707F};
         } else if ("quiz".equals(type)) {
             symbol = "\uD83E\uDDE0";
             colors = new int[]{0xFF173B8F, 0xFF4D74E0};
@@ -478,6 +481,7 @@ public class NotificationsActivity extends MkActivity {
     private void open(String type) {
         Class<?> target;
         if ("chat".equals(type)) target = ChatListActivity.class;
+        else if ("live".equals(type)) target = LiveClassesActivity.class;
         else if ("video".equals(type)) target = VideosActivity.class;
         else if ("certificate".equals(type)) target = CertificatesActivity.class;
         else if ("premium".equals(type)) target = PaymentHistoryActivity.class;

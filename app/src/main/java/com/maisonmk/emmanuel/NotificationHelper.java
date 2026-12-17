@@ -68,6 +68,8 @@ public final class NotificationHelper {
         Intent i;
         if ("chat".equals(type)) {
             i = new Intent(ctx, ChatListActivity.class);
+        } else if ("live".equals(type)) {
+            i = new Intent(ctx, LiveClassesActivity.class);
         } else if ("video".equals(type)) {
             i = new Intent(ctx, VideosActivity.class);
         } else if ("course".equals(type)) {

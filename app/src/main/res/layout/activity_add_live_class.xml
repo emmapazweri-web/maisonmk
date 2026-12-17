@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="&#8249; Back"
+            android:textColor="@color/primary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:layout_marginTop="8dp"
+            android:text="Schedule a live class"
+            android:textColor="@color/text_dark"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp"
+            android:text="Create the meeting in Zoom, Google Meet or Jitsi, then paste its link here. Students are notified and get a reminder."
+            android:textColor="@color/text_muted"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etTitle"
+            style="@style/Field"
+            android:hint="Class title"
+            android:inputType="textCapSentences"
+            android:maxLength="150" />
+
+        <EditText
+            android:id="@+id/etLink"
+            style="@style/Field"
+            android:hint="Meeting link (https://...)"
+            android:inputType="textUri"
+            android:maxLength="500" />
+
+        <TextView
+            style="@style/SectionLabel"
+            android:layout_marginTop="2dp"
+            android:text="Date and time (your phone's time zone)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnDate"
+                style="@style/OutlineButton"
+                android:layout_width="0dp"
+                android:layout_marginRight="6dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btnTime"
+                style="@style/OutlineButton"
+                android:layout_width="0dp"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/etDuration"
+            style="@style/Field"
+            android:hint="Duration in minutes (default 60)"
+            android:inputType="number"
+            android:maxLength="3"
+            android:text="60" />
+
+        <Button
+            android:id="@+id/btnCourse"
+            style="@style/OutlineButton"
+            android:layout_marginBottom="14dp"
+            android:text="Course (optional): none" />
+
+        <EditText
+            android:id="@+id/etDescription"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_input_area"
+            android:gravity="top"
+            android:hint="What will you teach? Passcode or notes (optional)"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="1000"
+            android:padding="16dp"
+            android:textColor="@color/text_dark"
+            android:textColorHint="@color/text_muted" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:textColor="@color/accent"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/PillButton"
+            android:text="Schedule class" />
+    </LinearLayout>
+</ScrollView>

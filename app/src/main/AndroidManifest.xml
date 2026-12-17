@@ -119,6 +119,18 @@
         <activity android:name=".PremiumActivity" />
         <activity android:name=".LibraryActivity" android:windowSoftInputMode="adjustPan" />
         <activity android:name=".BookOrdersActivity" />
+        <activity android:name=".LiveClassesActivity" />
+        <activity
+            android:name=".AddLiveClassActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <receiver
+            android:name=".LiveReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.maisonmk.emmanuel.LIVE_REMINDER" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".AddBookActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"

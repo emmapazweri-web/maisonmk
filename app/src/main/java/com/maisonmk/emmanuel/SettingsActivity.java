@@ -265,6 +265,7 @@ public class SettingsActivity extends MkActivity {
         }).start();
         AvatarLoader.cacheFile(this).delete();
         Downloads.clearAll(this);
+        LiveReminder.clear(this);
         session.clear();
 
         Intent i = new Intent(this, LoginActivity.class);

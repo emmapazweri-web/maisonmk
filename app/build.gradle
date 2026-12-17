@@ -7,8 +7,8 @@ android {
         applicationId "com.maisonmk.emmanuel"
         minSdkVersion 21
         targetSdkVersion 28
-        versionCode 17
-        versionName "3.13"
+        versionCode 18
+        versionName "3.14"
     }
 
     buildTypes {

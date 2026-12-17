@@ -1,0 +1,30 @@
+MAISON MK v3.14  -  LIVE CLASSES (link-based: Zoom / Google Meet / Jitsi)
+
+SERVER (upload first)
+  Upload these new files into www/api/ and replace lib.php:
+    lib.php                (replaced: adds the live class helpers at the end)
+    live_classes.php       (list the schedule - any logged-in user)
+    add_live_class.php     (admin: schedule a class, or edit when "id" is sent)
+    delete_live_class.php  (admin: cancel a class)
+  The table "live_classes" is created automatically the first time it is used.
+  (live_classes.sql is only there if you prefer to run it by hand in phpMyAdmin.)
+  Keep your existing config.php: do NOT overwrite it.
+
+APP
+  Replace the project, push to GitHub and let the workflow build the APK.
+  New screens: LiveClassesActivity (schedule + Join), AddLiveClassActivity (admin form).
+  Dashboard: "Next live class" card + admin button "Admin: live classes".
+
+HOW IT WORKS
+  1. Admin: Dashboard > "Admin: live classes" > "Schedule a class". Paste the Zoom / Meet / Jitsi link,
+     pick the date and time (phone time zone), duration, optional course.
+  2. Every student gets a notification right away (same system as new courses).
+  3. Each student's phone plans 2 reminders by itself: 15 minutes before and at the start.
+     Before showing one, the phone checks the server so a cancelled or moved class does not ring.
+  4. Join opens the link in Zoom / Meet / browser. It is active 15 minutes before the start.
+
+NOTES
+  - Times are stored as UNIX seconds, so every student sees the class in their own time zone.
+  - Reminders use inexact alarms (may be a minute or two late on some phones in battery saver).
+  - To get push notifications while the app is closed for the "new class" message, set FCM_SERVER_KEY
+    in config.php (optional; already supported by your server).

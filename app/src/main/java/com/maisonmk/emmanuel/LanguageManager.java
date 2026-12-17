@@ -417,6 +417,62 @@ public final class LanguageManager {
         add("Refresh status", "Actualiser le statut", "Refresh status", "Sasisha hali", "Subira usuzume uko vyifashe");
         add("Retry payment", "Réessayer le paiement", "Retry payment", "Jaribu malipo tena", "Subira wishure");
         add("No payment in progress", "Aucun paiement en cours", "No payment in progress", "Hakuna malipo yanayoendelea", "Nta kwishura kuriko kurakorwa");
+        // ---- live classes (v3.14) ----
+        add("Live classes", "Cours en direct", "Live classes", "Madarasa ya moja kwa moja", "Amasomo ya live");
+        add("Admin: live classes", "Administrateur : cours en direct", "Admin: live classes", "Msimamizi: madarasa ya moja kwa moja", "Umuyobozi: amasomo ya live");
+        add("+  Schedule a class", "+  Programmer un cours", "+  Schedule a class", "+  Panga darasa", "+  Tegura isomo");
+        add("Schedule a class", "Programmer un cours", "Schedule a class", "Panga darasa", "Tegura isomo");
+        add("Upcoming classes", "Cours à venir", "Upcoming classes", "Madarasa yajayo", "Amasomo ategerejwe");
+        add("Past classes", "Cours passés", "Past classes", "Madarasa yaliyopita", "Amasomo yahise");
+        add("No upcoming class right now.", "Aucun cours à venir pour le moment.", "No upcoming class right now.", "Hakuna darasa linalokuja kwa sasa.", "Nta somo riteganijwe ubu.");
+        add("No live classes yet.\nTap the button below to schedule the first one.", "Aucun cours en direct pour l'instant.\nAppuyez sur le bouton ci-dessous pour programmer le premier.", "No live classes yet.\nTap the button below to schedule the first one.", "Bado hakuna madarasa ya moja kwa moja.\nBonyeza kitufe hapa chini kupanga la kwanza.", "Nta somo rya live rirateguwe.\nIkanda akabuto ko hasi utegure irya mbere.");
+        add("No live classes scheduled yet.\nYou will get a notification when one is planned.", "Aucun cours en direct programmé pour l'instant.\nVous recevrez une notification dès qu'un cours sera prévu.", "No live classes scheduled yet.\nYou will get a notification when one is planned.", "Bado hakuna madarasa ya moja kwa moja yaliyopangwa.\nUtapata arifa darasa litakapopangwa.", "Nta somo rya live riraterwa.\nUzoronka itangazo igihe rizotegurwa.");
+        add("Join class", "Rejoindre le cours", "Join class", "Jiunge na darasa", "Injira mw'isomo");
+        add("Join (opens 15 min before)", "Rejoindre (ouvre 15 min avant)", "Join (opens 15 min before)", "Jiunge (hufunguka dakika 15 kabla)", "Injira (rifungurwa iminota 15 imbere)");
+        add("Ended", "Terminé", "Ended", "Limeisha", "Ryarangiye");
+        add("Live now", "En direct", "Live now", "Moja kwa moja sasa", "Riraba ubu");
+        add("Next live class", "Prochain cours en direct", "Next live class", "Darasa lijalo la moja kwa moja", "Isomo rikurikira rya live");
+        add("Starts in", "Commence dans", "Starts in", "Linaanza baada ya", "Ritangura mu");
+        add("day", "jour", "day", "siku", "musi");
+        add("days", "jours", "days", "siku", "iminsi");
+        add("This class has not started yet", "Ce cours n'a pas encore commencé", "This class has not started yet", "Darasa halijaanza bado", "Isomo ntiriratangura");
+        add("The link opens 15 minutes before the start. Open it anyway?", "Le lien s'ouvre 15 minutes avant le début. L'ouvrir quand même ?", "The link opens 15 minutes before the start. Open it anyway?", "Kiungo hufunguka dakika 15 kabla ya kuanza. Ukifungue hata hivyo?", "Ihuriro rifungurwa iminota 15 mbere yo gutangura. Urashaka kurifungura naho?");
+        add("Open anyway", "Ouvrir quand même", "Open anyway", "Fungua hata hivyo", "Rifungure naho");
+        add("Not now", "Pas maintenant", "Not now", "Si sasa", "Atari ubu");
+        add("Delete this class?", "Supprimer ce cours ?", "Delete this class?", "Futa darasa hili?", "Urashaka gusiba iri somo?");
+        add("Students will be told that it is cancelled.", "Les étudiants seront informés de l'annulation.", "Students will be told that it is cancelled.", "Wanafunzi wataambiwa limeghairiwa.", "Abanyeshure bazimenyeshwa ko ryahagaritswe.");
+        add("No app can open this link.", "Aucune application ne peut ouvrir ce lien.", "No app can open this link.", "Hakuna programu inayoweza kufungua kiungo hiki.", "Nta porogaramu ishobora gufungura iri huriro.");
+        add("Schedule a live class", "Programmer un cours en direct", "Schedule a live class", "Panga darasa la moja kwa moja", "Tegura isomo rya live");
+        add("Edit live class", "Modifier le cours en direct", "Edit live class", "Hariri darasa la moja kwa moja", "Hindura isomo rya live");
+        add("Create the meeting in Zoom, Google Meet or Jitsi, then paste its link here. Students are notified and get a reminder.", "Créez la réunion dans Zoom, Google Meet ou Jitsi, puis collez son lien ici. Les étudiants sont notifiés et reçoivent un rappel.", "Create the meeting in Zoom, Google Meet or Jitsi, then paste its link here. Students are notified and get a reminder.", "Tengeneza mkutano kwenye Zoom, Google Meet au Jitsi, kisha bandika kiungo chake hapa. Wanafunzi wanaarifiwa na kupata kikumbusho.", "Tegura inama muri Zoom, Google Meet canke Jitsi, hanyuma ushire ihuriro ryayo hano. Abanyeshure bamenyeshwa kandi bibutswa.");
+        add("Class title", "Titre du cours", "Class title", "Kichwa cha darasa", "Umutwe w'isomo");
+        add("Meeting link (https://...)", "Lien de la réunion (https://...)", "Meeting link (https://...)", "Kiungo cha mkutano (https://...)", "Ihuriro ry'inama (https://...)");
+        add("Date and time (your phone's time zone)", "Date et heure (fuseau horaire de votre téléphone)", "Date and time (your phone's time zone)", "Tarehe na saa (saa za simu yako)", "Itariki n'isaha (isaha y'ikoresha ryawe)");
+        add("Duration in minutes (default 60)", "Durée en minutes (60 par défaut)", "Duration in minutes (default 60)", "Muda kwa dakika (kawaida 60)", "Igihe mu minota (isanzwe 60)");
+        add("Course (optional): none", "Cours (facultatif) : aucun", "Course (optional): none", "Kozi (hiari): hakuna", "Inyigisho (si ngombwa): nta");
+        add("Course (optional)", "Cours (facultatif)", "Course (optional)", "Kozi (hiari)", "Inyigisho (si ngombwa)");
+        add("none", "aucun", "none", "hakuna", "nta");
+        add("What will you teach? Passcode or notes (optional)", "Que allez-vous enseigner ? Code d'accès ou notes (facultatif)", "What will you teach? Passcode or notes (optional)", "Utafundisha nini? Nenosiri au maelezo (hiari)", "Uzokwigisha iki? Ikirango canke ibisobanuro (si ngombwa)");
+        add("Schedule class", "Programmer le cours", "Schedule class", "Panga darasa", "Tegura isomo");
+        add("Save changes", "Enregistrer les modifications", "Save changes", "Hifadhi mabadiliko", "Bika ivyahinduwe");
+        add("Link to a course", "Lier à un cours", "Link to a course", "Unganisha na kozi", "Huza n'inyigisho");
+        add("No specific course", "Aucun cours précis", "No specific course", "Hakuna kozi maalum", "Nta nyigisho yihariye");
+        add("Class updated.", "Cours mis à jour.", "Class updated.", "Darasa limesasishwa.", "Isomo ryahinduwe.");
+        add("Class scheduled. Students were notified.", "Cours programmé. Les étudiants ont été notifiés.", "Class scheduled. Students were notified.", "Darasa limepangwa. Wanafunzi wamearifiwa.", "Isomo ryateguwe. Abanyeshure bamenyeshejwe.");
+        add("Please enter a title for the class.", "Veuillez saisir un titre pour le cours.", "Please enter a title for the class.", "Tafadhali weka kichwa cha darasa.", "Nimushire umutwe w'isomo.");
+        add("Please paste the meeting link (Zoom, Google Meet, Jitsi ...).", "Veuillez coller le lien de la réunion (Zoom, Google Meet, Jitsi ...).", "Please paste the meeting link (Zoom, Google Meet, Jitsi ...).", "Tafadhali bandika kiungo cha mkutano (Zoom, Google Meet, Jitsi ...).", "Nimushire ihuriro ry'inama (Zoom, Google Meet, Jitsi ...).");
+        add("Please paste a valid class link (Zoom, Google Meet, Jitsi ...).", "Veuillez coller un lien de cours valide (Zoom, Google Meet, Jitsi ...).", "Please paste a valid class link (Zoom, Google Meet, Jitsi ...).", "Tafadhali bandika kiungo sahihi cha darasa (Zoom, Google Meet, Jitsi ...).", "Nimushire ihuriro ry'isomo ryemewe (Zoom, Google Meet, Jitsi ...).");
+        add("Please choose the date and time of the class.", "Veuillez choisir la date et l'heure du cours.", "Please choose the date and time of the class.", "Tafadhali chagua tarehe na saa ya darasa.", "Nimutoranye itariki n'isaha y'isomo.");
+        add("The duration must be between 10 and 480 minutes.", "La durée doit être comprise entre 10 et 480 minutes.", "The duration must be between 10 and 480 minutes.", "Muda lazima uwe kati ya dakika 10 na 480.", "Igihe gikwiye kuba hagati y'iminota 10 na 480.");
+        add("This time is already in the past. Please choose a future time.", "Cette heure est déjà passée. Veuillez choisir une heure future.", "This time is already in the past. Please choose a future time.", "Muda huu umeshapita. Tafadhali chagua muda ujao.", "Iyi saha yarahise. Nimutoranye isaha izoza.");
+        add("This class no longer exists.", "Ce cours n'existe plus.", "This class no longer exists.", "Darasa hili halipo tena.", "Iri somo ntirikibaho.");
+        add("Missing class id.", "Identifiant du cours manquant.", "Missing class id.", "Kitambulisho cha darasa hakipo.", "Nomero y'isomo ntihari.");
+        add("New live class", "Nouveau cours en direct", "New live class", "Darasa jipya la moja kwa moja", "Isomo rishasha rya live");
+        add("Live class rescheduled", "Cours en direct reprogrammé", "Live class rescheduled", "Darasa la moja kwa moja limepangwa upya", "Isomo rya live ryahinduriwe igihe");
+        add("Live class cancelled", "Cours en direct annulé", "Live class cancelled", "Darasa la moja kwa moja limeghairiwa", "Isomo rya live ryahagaritswe");
+        add("Live class", "Cours en direct", "Live class", "Darasa la moja kwa moja", "Isomo rya live");
+        add("Starts in 15 minutes. Tap to join.", "Commence dans 15 minutes. Touchez pour rejoindre.", "Starts in 15 minutes. Tap to join.", "Linaanza baada ya dakika 15. Gusa ili ujiunge.", "Ritangura mu minota 15. Ikanda winjire.");
+        add("Your live class is starting now. Tap to join.", "Votre cours en direct commence maintenant. Touchez pour rejoindre.", "Your live class is starting now. Tap to join.", "Darasa lako la moja kwa moja linaanza sasa. Gusa ili ujiunge.", "Isomo ryawe rya live riratangura ubu. Ikanda winjire.");
         add("Physical copy requests", "Demandes d'exemplaires physiques", "Physical copy requests", "Maombi ya nakala za karatasi", "Ibisabwa vy'ibitabu vy'impapuro");
         add("Get a physical copy", "Obtenir un exemplaire physique", "Get a physical copy", "Pata nakala ya karatasi", "Ronswa igitabu c'impapuro");
         add("Physical copy", "Exemplaire physique", "Physical copy", "Nakala ya karatasi", "Igitabu c'impapuro");
@@ -1186,5 +1242,6 @@ public final class LanguageManager {
             super.setItems(translated, listener); return this;
         }
         @Override public Builder setView(View view) { LanguageManager.translateTree(view, context); super.setView(view); return this; }
+        @Override public Builder setView(View view, int left, int top, int right, int bottom) { LanguageManager.translateTree(view, context); super.setView(view, left, top, right, bottom); return this; }
     }
 }
