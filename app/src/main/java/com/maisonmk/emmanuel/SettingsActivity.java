@@ -148,6 +148,9 @@ public class SettingsActivity extends MkActivity {
             }
         });
 
+        findViewById(R.id.rowUpdate).setOnClickListener(
+                v -> startActivity(new Intent(this, AppUpdateActivity.class)));
+
         findViewById(R.id.rowTerms).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

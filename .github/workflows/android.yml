@@ -32,7 +32,19 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      - name: Restore signing key
+        env:
+          KEY_B64: ${{ secrets.MK_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEY_B64" ]; then
+            echo "::error::Secret MK_KEYSTORE_B64 is missing" && exit 1
+          fi
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/maisonmk.p12"
+          echo "MK_KEYSTORE_FILE=$RUNNER_TEMP/maisonmk.p12" >> "$GITHUB_ENV"
+
       - name: Build debug APK
+        env:
+          MK_KEYSTORE_PASSWORD: ${{ secrets.MK_KEYSTORE_PASSWORD }}
         run: gradle assembleDebug --stacktrace
 
       - name: Upload APK

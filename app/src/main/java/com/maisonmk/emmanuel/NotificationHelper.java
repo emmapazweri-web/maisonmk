@@ -66,7 +66,9 @@ public final class NotificationHelper {
 
     private static Intent openIntent(Context ctx, String type) {
         Intent i;
-        if ("chat".equals(type)) {
+        if ("update".equals(type)) {
+            i = new Intent(ctx, AppUpdateActivity.class);
+        } else if ("chat".equals(type)) {
             i = new Intent(ctx, ChatListActivity.class);
         } else if ("live".equals(type)) {
             i = new Intent(ctx, LiveClassesActivity.class);

@@ -64,6 +64,7 @@ public class DashboardActivity extends MkActivity {
         BottomNav.attach(this, 0);
 
         PushRegistrar.ensureRegistered(this);
+        AppUpdateActivity.check(this);
         NotificationChecker.check(this);
 
         View searchBar = findViewById(R.id.searchBar);

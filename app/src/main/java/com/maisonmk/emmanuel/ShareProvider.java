@@ -33,12 +33,21 @@ public class ShareProvider extends ContentProvider {
         return d;
     }
 
+    public static File updatesDir(Context c) {
+        File d = new File(c.getCacheDir(), "updates");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
     public static Uri uriFor(File f) {
         // Prefix encodes which folder
         String name = f.getName();
         File parent = f.getParentFile();
         if (parent != null && CERTS.equals(parent.getName())) {
             return Uri.parse("content://" + AUTHORITY + "/certs/" + name);
+        }
+        if (parent != null && "updates".equals(parent.getName())) {
+            return Uri.parse("content://" + AUTHORITY + "/updates/" + name);
         }
         return Uri.parse("content://" + AUTHORITY + "/" + name);
     }
@@ -52,6 +61,11 @@ public class ShareProvider extends ContentProvider {
         String path = uri.getPath();
         if (path == null) throw new FileNotFoundException("empty");
         if (path.startsWith("/")) path = path.substring(1);
+        if (path.equals("updates/update.apk")) {
+            File f = new File(updatesDir(getContext()), "update.apk");
+            if (!f.exists()) throw new FileNotFoundException("update.apk");
+            return f;
+        }
         if (path.startsWith("certs/")) {
             String name = path.substring("certs/".length());
             if (name.contains("/") || name.contains("..")) throw new FileNotFoundException("Bad name");
@@ -88,7 +102,10 @@ public class ShareProvider extends ContentProvider {
         }
     }
 
-    @Override public String getType(Uri uri) { return "image/jpeg"; }
+    @Override public String getType(Uri uri) {
+        return String.valueOf(uri.getPath()).endsWith(".apk")
+                ? "application/vnd.android.package-archive" : "image/jpeg";
+    }
     @Override public Uri insert(Uri uri, ContentValues v) { return null; }
     @Override public int delete(Uri uri, String s, String[] a) { return 0; }
     @Override public int update(Uri uri, ContentValues v, String s, String[] a) { return 0; }

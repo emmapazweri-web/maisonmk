@@ -158,6 +158,13 @@
                 style="@style/SettingsRow"
                 android:drawableLeft="@drawable/ic_doc_custom"
                 android:text="Terms of Service" />
+
+            <View style="@style/RowDivider" />
+
+            <TextView
+                android:id="@+id/rowUpdate"
+                style="@style/SettingsRow"
+                android:text="App update" />
         </LinearLayout>
 
         <!-- STORAGE -->

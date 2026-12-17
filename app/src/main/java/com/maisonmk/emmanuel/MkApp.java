@@ -15,6 +15,7 @@ public class MkApp extends Application {
     public void onCreate() {
         super.onCreate();
         Reminder.schedule(this);
+        NotificationHelper.ensureChannel(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityStarted(Activity a) {

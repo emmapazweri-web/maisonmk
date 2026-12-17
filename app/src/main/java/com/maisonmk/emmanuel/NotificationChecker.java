@@ -17,6 +17,16 @@ public final class NotificationChecker {
     private NotificationChecker() {
     }
 
+    /** Remembers ids already shown by a push, so polling does not ring twice. */
+    static void markShown(Context ctx, int id) {
+        ctx.getSharedPreferences("mk_push", Context.MODE_PRIVATE)
+                .edit().putBoolean("n" + id, true).apply();
+    }
+
+    private static boolean wasShown(Context ctx, int id) {
+        return ctx.getSharedPreferences("mk_push", Context.MODE_PRIVATE).contains("n" + id);
+    }
+
     public static void check(final Context ctx) {
         final Session session = new Session(ctx);
         if (!session.isLoggedIn()) return;
@@ -44,6 +54,7 @@ public final class NotificationChecker {
                         int id = n.optInt("id", 0);
                         if (id <= after) continue;
                         if (id > maxId) maxId = id;
+                        if (wasShown(app, id)) continue;
                         NotificationHelper.show(
                                 app,
                                 id,

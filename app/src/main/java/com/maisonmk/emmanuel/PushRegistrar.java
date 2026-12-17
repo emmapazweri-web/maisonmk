@@ -25,6 +25,17 @@ public final class PushRegistrar {
         final Session session = new Session(ctx);
         if (!session.isLoggedIn()) return;
 
+        try {
+            final Context app = ctx.getApplicationContext();
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) register(app, task.getResult());
+                    });
+            return;
+        } catch (Exception noFirebase) {
+            // google-services.json was not in the build: keep the local token and polling.
+        }
+
         new Thread(new Runnable() {
             @Override
             public void run() {
