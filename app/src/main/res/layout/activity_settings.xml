@@ -32,73 +32,99 @@
             android:textSize="24sp"
             android:fontFamily="sans-serif-medium" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/set_hero"
+            android:elevation="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvInitial"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:background="@drawable/set_avatar"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvAccountName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvAccountEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:textColor="@color/on_dark_muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             android:id="@+id/rowLanguage"
-            style="@style/SettingsRow"
+            android:background="@drawable/set_card"
+            style="@style/SetRow"
             android:layout_marginBottom="14dp"
             android:text="🌐  Language / Langue / Lugha / Ururimi"
             android:textColor="@color/primary" />
 
         <!-- ACCOUNT -->
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="ACCOUNT" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvAccountName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:paddingTop="14dp"
-                android:textColor="@color/text_dark"
-                android:textSize="16sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/tvAccountEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="12dp"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp" />
-
-            <View style="@style/RowDivider" />
-
-            <TextView
                 android:id="@+id/rowEditProfile"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_profile_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_profile"
                 android:text="Edit profile" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowPayments"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_payment_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_payment"
                 android:text="Payment history" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowCertificates"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_certificate_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_certificate"
                 android:text="My certificates" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/btnSettingsLogout"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_logout_custom"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_logout"
                 android:text="@string/btn_logout"
                 android:textColor="@color/accent"
                 android:fontFamily="sans-serif-medium" />
@@ -106,138 +132,147 @@
 
         <!-- HELP -->
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="HELP &amp; FEEDBACK" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/rowReportBug"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_bug_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_bug"
                 android:text="Report a bug (with screenshots)" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowDev1"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_mail_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_mail"
                 android:text="Contact developer: emmapazweri@gmail.com" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowDev2"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_mail_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_mail"
                 android:text="Contact developer: tresormayuto1962@gmail.com" />
         </LinearLayout>
 
         <!-- LEGAL -->
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="LEGAL" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/rowPrivacy"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_shield_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_shield"
                 android:text="Privacy Policy" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowTerms"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_doc_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_doc"
                 android:text="Terms of Service" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowUpdate"
-                style="@style/SettingsRow"
+                android:drawableRight="@drawable/set_chevron"
+                android:drawableLeft="@drawable/set_download"
+                style="@style/SetRow"
                 android:text="App update" />
         </LinearLayout>
 
         <!-- STORAGE -->
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="STUDY" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/rowNotes"
-                style="@style/SettingsRow"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
                 android:text="&#128278;  My notes and bookmarks" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowReminder"
-                style="@style/SettingsRow" />
+                style="@style/SetRow" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowReminderTime"
-                style="@style/SettingsRow" />
+                style="@style/SetRow" />
         </LinearLayout>
 
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="STORAGE" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/rowDownloads"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_download_custom"
+                android:drawableRight="@drawable/set_chevron"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_download"
                 android:text="My downloads (saved videos and PDFs)" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowWifiOnly"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_wifi_custom" />
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_wifi" />
 
-            <View style="@style/RowDivider" />
+            <View style="@style/SetDivider" />
 
             <TextView
                 android:id="@+id/rowClearCache"
-                style="@style/SettingsRow"
-                android:drawableLeft="@drawable/ic_trash_custom"
+                style="@style/SetRow"
+                android:drawableLeft="@drawable/set_trash"
                 android:text="Clear saved course list and downloaded PDFs" />
         </LinearLayout>
 
         <!-- ABOUT -->
         <TextView
-            style="@style/SectionLabel"
+            style="@style/SetSection"
             android:text="ABOUT" />
 
         <LinearLayout
-            style="@style/SettingsCard"
+            style="@style/SetCard"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvVersion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawableLeft="@drawable/ic_info_custom"
+                android:drawableLeft="@drawable/set_info"
                 android:drawablePadding="14dp"
                 android:gravity="center_vertical"
                 android:padding="16dp"

@@ -188,6 +188,9 @@ public class SettingsActivity extends MkActivity {
         super.onResume();
         if (session == null || !session.isLoggedIn()) return;
         ((TextView) findViewById(R.id.tvAccountName)).setText(session.name());
+        String who = session.name() == null ? "" : session.name().trim();
+        ((TextView) findViewById(R.id.tvInitial)).setText(who.isEmpty()
+                ? "M" : who.substring(0, who.offsetByCodePoints(0, 1)).toUpperCase());
         ((TextView) findViewById(R.id.tvAccountEmail)).setText(session.email());
     }
 
