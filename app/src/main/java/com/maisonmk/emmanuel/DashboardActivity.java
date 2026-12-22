@@ -61,6 +61,18 @@ public class DashboardActivity extends MkActivity {
         }
 
         setContentView(R.layout.activity_dashboard);
+
+        findViewById(R.id.btnTypingTest).setOnClickListener(new View.OnClickListener() {
+
+            @Override
+
+            public void onClick(View v) {
+
+                startActivity(new Intent(DashboardActivity.this, TypingTestActivity.class));
+
+            }
+
+        });
         BottomNav.attach(this, 0);
 
         PushRegistrar.ensureRegistered(this);
@@ -1547,22 +1559,48 @@ public class DashboardActivity extends MkActivity {
         et.setSingleLine(true);
         et.setText(String.valueOf(session.premiumPrice()));
         et.setSelection(et.getText().length());
+        // Second box: the dollar price used for crypto payments.
+        final android.widget.EditText etUsd = new android.widget.EditText(this);
+        etUsd.setHint("Crypto price in USD, e.g. 50");
+        etUsd.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etUsd.setSingleLine(true);
+        final android.widget.LinearLayout boxes = new android.widget.LinearLayout(this);
+        boxes.setOrientation(android.widget.LinearLayout.VERTICAL);
+        boxes.addView(et);
+        boxes.addView(etUsd);
+        final String priceToken = session.token();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final double usd = ApiClient.get("premium_price.php", priceToken).optDouble("price_usd", 0);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (usd > 0 && etUsd.length() == 0) etUsd.setText(String.valueOf(usd));
+                        }
+                    });
+                } catch (Exception ignored) {
+                }
+            }
+        }).start();
         new LanguageManager.Builder(this)
                 .setTitle("Premium price")
                 .setMessage("Current price: " + PremiumActivity.formatPrice(session.premiumPrice())
                         + "\nStudents pay the new price from their next payment.")
-                .setView(et)
+                .setView(boxes)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        savePremiumPrice(et.getText().toString().trim());
+                        savePremiumPrice(et.getText().toString().trim(), etUsd.getText().toString().trim());
                     }
                 })
                 .show();
     }
 
-    private void savePremiumPrice(final String price) {
+    private void savePremiumPrice(final String price, final String priceUsd) {
         if (price.length() == 0) {
             Toast.makeText(this, LanguageManager.tr(this, "Enter the price first."), Toast.LENGTH_LONG).show();
             return;
@@ -1576,9 +1614,11 @@ public class DashboardActivity extends MkActivity {
                 try {
                     HashMap<String, String> f = new HashMap<String, String>();
                     f.put("price", price);
+                    f.put("price_usd", priceUsd);
                     JSONObject r = ApiClient.post("premium_price.php", token, f);
                     saved = r.optLong("price_bif", 0);
-                    msg = saved > 0 ? "Premium price is now " + PremiumActivity.formatPrice(saved) + "."
+                    msg = saved > 0 ? "Premium price is now " + PremiumActivity.formatPrice(saved)
+                                    + (r.optDouble("price_usd", 0) > 0 ? " / $" + r.optDouble("price_usd") : "") + "."
                             : r.optString("message", "Could not change the price.");
                 } catch (ApiClient.ApiException e) {
                     msg = e.getMessage();

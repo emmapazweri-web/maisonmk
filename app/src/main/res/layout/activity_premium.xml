@@ -392,6 +392,20 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/btnCrypto"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_button_tonal"
+            android:stateListAnimator="@null"
+            android:text="Pay with crypto (BTC, BNB, SOL, USDT, TRX)"
+            android:textAllCaps="false"
+            android:textColor="@color/primary"
+            android:textSize="14sp" />
+
         <!-- ===== Status ===== -->
         <LinearLayout
             android:layout_width="match_parent"

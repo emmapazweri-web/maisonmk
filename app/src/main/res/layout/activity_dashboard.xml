@@ -254,6 +254,20 @@
             android:textSize="14sp"
             android:visibility="gone" />
 
+        <Button
+            android:id="@+id/btnTypingTest"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_button_tonal"
+            android:stateListAnimator="@null"
+            android:text="Typing speed test"
+            android:textAllCaps="false"
+            android:textColor="@color/primary"
+            android:textSize="15sp" />
+
         <!-- Study streak + notes shortcut (filled in by DashboardActivity) -->
         <LinearLayout
             android:id="@+id/streakHolder"

@@ -83,6 +83,12 @@
                 android:hint="@string/hint_email"
                 android:inputType="textEmailAddress" />
 
+            <TextView
+                android:id="@+id/tvCountry"
+                style="@style/Field"
+                android:gravity="center_vertical"
+                android:hint="Select your country" />
+
             <EditText
                 android:id="@+id/etPassword"
                 style="@style/Field"

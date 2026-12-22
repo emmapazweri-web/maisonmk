@@ -2,6 +2,19 @@ package com.maisonmk.emmanuel;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.GridView;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import java.util.ArrayList;
+import java.util.List;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
@@ -162,7 +175,216 @@ public class PdfViewerActivity extends MkActivity {
             }
         });
 
+        buildToolbar();
+        headerIcon(R.id.tvBack, R.drawable.ic_pdfv_back, "Back");
+        headerIcon(R.id.tvPdfBookmark, R.drawable.ic_pdfv_note, "Save note");
+        headerIcon(R.id.tvPdfShare, R.drawable.ic_pdfv_share, "Share");
+        applySettings();
         start();
+    }
+
+    // ----------------------------------------------------------------- toolbar
+
+    private LinearLayout toolbar;
+    private View header;
+    private boolean fullScreen = false;
+    private int theme;
+
+    private void buildToolbar() {
+        LinearLayout root = (LinearLayout) listView.getParent().getParent();
+        header = root.getChildAt(0);
+        toolbar = new LinearLayout(this);
+        toolbar.setBackgroundColor(PdfTools.BAR);
+        PdfTools.addEqual(toolbar, PdfTools.button(this, R.drawable.ic_pdfv_pages, "Pages", new View.OnClickListener() {
+            public void onClick(View v) { showThumbnails(); }
+        }));
+        PdfTools.addEqual(toolbar, PdfTools.button(this, R.drawable.ic_pdfv_goto, "Go to", new View.OnClickListener() {
+            public void onClick(View v) { showGoTo(); }
+        }));
+        PdfTools.addEqual(toolbar, PdfTools.button(this, R.drawable.ic_pdfv_bookmark, "Bookmarks", new View.OnClickListener() {
+            public void onClick(View v) { showBookmarks(); }
+        }));
+        PdfTools.addEqual(toolbar, PdfTools.button(this, R.drawable.ic_pdfv_display, "Display", new View.OnClickListener() {
+            public void onClick(View v) { showDisplay(); }
+        }));
+        PdfTools.addEqual(toolbar, PdfTools.button(this, R.drawable.ic_pdfv_fullscreen, "Full screen", new View.OnClickListener() {
+            public void onClick(View v) { setFullScreen(true); }
+        }));
+        root.addView(toolbar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void headerIcon(int id, int icon, String description) {
+        TextView t = (TextView) findViewById(id);
+        t.setText("");
+        t.setCompoundDrawablesWithIntrinsicBounds(icon, 0, 0, 0);
+        t.setContentDescription(LanguageManager.tr(this, description));
+        t.setPadding(dp(8), dp(8), dp(8), dp(8));
+    }
+
+    private void applySettings() {
+        theme = PdfTools.prefs(this).getInt("theme", PdfTools.THEMES[0]);
+        listView.setKeepScreenOn(PdfTools.prefs(this).getBoolean("awake", false));
+        listView.setBackgroundColor(theme == PdfTools.THEMES[5] ? 0xFF202124 : 0xFFDDE1E8);
+        adapter.notifyDataSetChanged();
+    }
+
+    private void setFullScreen(boolean on) {
+        fullScreen = on;
+        header.setVisibility(on ? View.GONE : View.VISIBLE);
+        toolbar.setVisibility(on ? View.GONE : View.VISIBLE);
+        getWindow().getDecorView().setSystemUiVisibility(on ? View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
+        if (on) Toast.makeText(this, LanguageManager.tr(this, "Press Back to leave full screen"), Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (fullScreen) setFullScreen(false);
+        else super.onBackPressed();
+    }
+
+    private void jumpTo(int page) {
+        lastFirst = page;
+        listView.setSelection(page);
+    }
+
+    private void showThumbnails() {
+        if (pageCount <= 0) return;
+        GridView grid = new GridView(this);
+        grid.setNumColumns(3);
+        grid.setHorizontalSpacing(dp(8));
+        grid.setVerticalSpacing(dp(8));
+        final int w = (getResources().getDisplayMetrics().widthPixels - dp(52)) / 3;
+        grid.setAdapter(new BaseAdapter() {
+            public int getCount() { return pageCount; }
+            public Object getItem(int i) { return null; }
+            public long getItemId(int i) { return i; }
+            public View getView(int i, View old, ViewGroup parent) {
+                TextView t = old == null ? new TextView(PdfViewerActivity.this) : (TextView) old;
+                t.setTextColor(PdfTools.TEXT);
+                t.setGravity(Gravity.CENTER);
+                t.setText(String.valueOf(i + 1));
+                thumbnail(i, w, t);
+                return t;
+            }
+        });
+        grid.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                getResources().getDisplayMetrics().heightPixels * 6 / 10));
+        final Dialog d = PdfTools.sheet(this, "Pages", grid);
+        grid.setSelection(lastFirst);
+        grid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            public void onItemClick(AdapterView<?> a, View v, int i, long id) {
+                d.dismiss();
+                jumpTo(i);
+            }
+        });
+    }
+
+    /** Draws a small page picture above the number in "target". */
+    private void thumbnail(final int page, final int w, final TextView target) {
+        final int h = Math.max(1, Math.round((float) w * pageH[page] / pageW[page]));
+        final String key = "t" + page;
+        target.setTag(key);
+        Bitmap b = cache.get(key);
+        BitmapDrawable d = b == null ? null : new BitmapDrawable(getResources(), b);
+        Drawable show = d != null ? d : new ColorDrawable(Color.WHITE);
+        show.setBounds(0, 0, w, h);
+        show.setColorFilter(PdfTools.filter(theme));
+        target.setCompoundDrawables(null, show, null, null);
+        if (b != null) return;
+        exec.submit(new Runnable() {
+            public void run() {
+                if (closed || renderer == null || !key.equals(target.getTag())) return;
+                try {
+                    final Bitmap made = renderPage(page, w, h);
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (closed) return;
+                            cache.put(key, made);
+                            if (key.equals(target.getTag())) thumbnail(page, w, target);
+                        }
+                    });
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+    }
+
+    private void showGoTo() {
+        if (pageCount <= 0) return;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final TextView label = new TextView(this);
+        label.setTextColor(PdfTools.TEXT);
+        label.setGravity(Gravity.CENTER);
+        label.setText((lastFirst + 1) + " / " + pageCount);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(pageCount - 1);
+        bar.setProgress(lastFirst);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean user) {
+                label.setText((p + 1) + " / " + pageCount);
+                if (user) jumpTo(p);
+            }
+            public void onStartTrackingTouch(SeekBar s) { }
+            public void onStopTrackingTouch(SeekBar s) { }
+        });
+        box.addView(label);
+        box.addView(bar);
+        PdfTools.sheet(this, "Go to page", box);
+    }
+
+    private void showBookmarks() {
+        if (pageCount <= 0) return;
+        final int here = lastFirst;
+        final List<Integer> marks = PdfTools.bookmarks(this, url);
+        List<String> rows = new ArrayList<String>();
+        rows.add((marks.contains(here) ? "\u2212  Remove page " : "+  Bookmark page ") + (here + 1));
+        for (int p : marks) rows.add("\u2605  Page " + (p + 1));
+        new AlertDialog.Builder(this).setTitle("Bookmarks")
+                .setItems(rows.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int i) {
+                        if (i == 0) PdfTools.toggleBookmark(PdfViewerActivity.this, url, here);
+                        else if (marks.get(i - 1) < pageCount) jumpTo(marks.get(i - 1));
+                    }
+                }).show();
+    }
+
+    private void showDisplay() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout colors = new LinearLayout(this);
+        for (final int color : PdfTools.THEMES) {
+            TextView dot = new TextView(this);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(color);
+            g.setStroke(dp(color == theme ? 3 : 1), color == theme ? 0xFF4C8DFF : 0xFF888888);
+            dot.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            lp.rightMargin = dp(10);
+            colors.addView(dot, lp);
+            dot.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    PdfTools.prefs(PdfViewerActivity.this).edit().putInt("theme", color).apply();
+                    applySettings();
+                }
+            });
+        }
+        CheckBox awake = new CheckBox(this);
+        awake.setText(LanguageManager.tr(this, "Keep screen on"));
+        awake.setTextColor(PdfTools.TEXT);
+        awake.setChecked(listView.getKeepScreenOn());
+        awake.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean on) {
+                PdfTools.prefs(PdfViewerActivity.this).edit().putBoolean("awake", on).apply();
+                applySettings();
+            }
+        });
+        box.addView(colors);
+        box.addView(awake);
+        PdfTools.sheet(this, "Reading background", box);
     }
 
     /** Opens a PDF address in whatever app the phone has for it (used when the viewer can't). */
@@ -391,6 +613,7 @@ public class PdfViewerActivity extends MkActivity {
             int h = Math.max(1, Math.round((float) w * pageH[position] / pageW[position]));
             AbsListView.LayoutParams lp = new AbsListView.LayoutParams(w, h);
             iv.setLayoutParams(lp);
+            iv.setColorFilter(PdfTools.filter(theme));
 
             String key = position + "@" + w;
             Bitmap b = cache.get(key);
@@ -497,6 +720,7 @@ public class PdfViewerActivity extends MkActivity {
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         ((FrameLayout.LayoutParams) tip.getLayoutParams()).bottomMargin = dp(14);
 
+        zoom.setColorFilter(PdfTools.filter(theme));
         d.setContentView(root);
 
         // This bitmap is not in the cache, so it is released when the dialog closes.

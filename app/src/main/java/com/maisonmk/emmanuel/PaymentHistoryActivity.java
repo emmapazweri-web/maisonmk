@@ -76,7 +76,7 @@ public class PaymentHistoryActivity extends MkActivity {
     private void render(JSONArray arr) {
         list.removeAllViews();
         if (arr == null || arr.length() == 0) {
-            tvEmpty.setText("No payments yet. Premium activations with Lumicash will appear here.");
+            tvEmpty.setText("No payments yet. Your Premium payments will appear here.");
             tvEmpty.setVisibility(View.VISIBLE);
             return;
         }
@@ -104,7 +104,7 @@ public class PaymentHistoryActivity extends MkActivity {
         tStatus.setTextColor(statusColor(status));
         card.addView(tStatus);
 
-        card.addView(label(formatAmount(p.optInt("amount_bif", 0)) + " BIF · Lumicash", 14, false));
+        card.addView(label(amountOf(p) + " · " + methodOf(p), 14, false));
         card.addView(label("Order: " + p.optString("order_id", ""), 12, false));
         String phone = p.optString("phone", "");
         if (phone.length() > 0) card.addView(label("Phone: " + phone, 12, false));
@@ -141,6 +141,17 @@ public class PaymentHistoryActivity extends MkActivity {
             actions.addView(retry, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         }
         card.addView(actions);
+        if ("COMPLETED".equals(status)) {
+            Button receipt = new Button(this);
+            receipt.setText("View receipt");
+            receipt.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showReceipt(p);
+                }
+            });
+            card.addView(receipt);
+        }
         return card;
     }
 
@@ -177,6 +188,41 @@ public class PaymentHistoryActivity extends MkActivity {
                 }
             }
         }).start();
+    }
+
+    private static String amountOf(JSONObject p) {
+        String text = p.optString("amount_text", "");
+        return text.length() > 0 ? text : formatAmount(p.optInt("amount_bif", 0)) + " BIF";
+    }
+
+    private static String methodOf(JSONObject p) {
+        return p.optString("method", "Lumicash");
+    }
+
+    private void showReceipt(JSONObject p) {
+        final String text = "MAISON MK - PAYMENT RECEIPT\n\n"
+                + "Status: PAID\n"
+                + "Item: Premium access\n"
+                + "Amount: " + amountOf(p) + "\n"
+                + "Method: " + methodOf(p) + "\n"
+                + "Date: " + p.optString("created_at") + "\n"
+                + "Name: " + session.name() + "\n"
+                + "Email: " + session.email() + "\n"
+                + "Order: " + p.optString("order_id") + "\n"
+                + "Reference: " + p.optString("transaction_ref", "-");
+        new android.app.AlertDialog.Builder(this)
+                .setMessage(text)
+                .setNegativeButton("Close", null)
+                .setPositiveButton("Share", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(i, "Share receipt"));
+                    }
+                })
+                .show();
     }
 
     private static String statusLabel(String s) {

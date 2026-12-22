@@ -27,6 +27,8 @@ public class RegisterActivity extends MkActivity {
     private EditText etConfirm;
     private Button btnRegister;
     private Session session;
+    private TextView tvCountry;
+    private String countryCode = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,13 +41,23 @@ public class RegisterActivity extends MkActivity {
         etName = (EditText) findViewById(R.id.etName);
         etEmail = (EditText) findViewById(R.id.etEmail);
         etPassword = (EditText) findViewById(R.id.etPassword);
+        PasswordEye.attach(etPassword);
         etConfirm = (EditText) findViewById(R.id.etConfirm);
+        PasswordEye.attach(etConfirm);
         btnRegister = (Button) findViewById(R.id.btnRegister);
         TextView tvGoLogin = (TextView) findViewById(R.id.tvGoLogin);
         TextView tvLanguage = (TextView) findViewById(R.id.tvLanguage);
         tvLanguage.setText(LanguageManager.languageButtonLabel(this));
         tvLanguage.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { LanguageManager.showLanguagePicker(RegisterActivity.this); }
+        });
+
+        tvCountry = (TextView) findViewById(R.id.tvCountry);
+        tvCountry.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickCountry();
+            }
         });
 
         setupAgreement((TextView) findViewById(R.id.tvAgree));
@@ -133,7 +145,14 @@ public class RegisterActivity extends MkActivity {
             return;
         }
 
+        if (countryCode.length() == 0) {
+            Toast.makeText(this, LanguageManager.tr(this, "Select your country"), Toast.LENGTH_SHORT).show();
+            pickCountry();
+            return;
+        }
+
         final Map<String, String> fields = new HashMap<String, String>();
+        fields.put("country", countryCode);
         fields.put("name", name);
         fields.put("email", email);
         fields.put("password", password);
@@ -162,6 +181,60 @@ public class RegisterActivity extends MkActivity {
                 }
             }
         }).start();
+    }
+
+    /** A searchable list: type a name or a dialling code. */
+    private void pickCountry() {
+        final android.widget.EditText search = new android.widget.EditText(this);
+        search.setHint("Search");
+        search.setSingleLine(true);
+        final android.widget.ListView list = new android.widget.ListView(this);
+        final java.util.ArrayList<String> rows = new java.util.ArrayList<String>();
+        final java.util.ArrayList<String> codes = new java.util.ArrayList<String>();
+        final android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(
+                this, android.R.layout.simple_list_item_1, rows);
+        list.setAdapter(adapter);
+
+        final Runnable filter = new Runnable() {
+            @Override
+            public void run() {
+                String q = search.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+                rows.clear();
+                codes.clear();
+                for (String entry : Countries.ALL) {
+                    String[] p = entry.split("\\|");
+                    if ((p[0] + " " + p[2]).toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                        rows.add(p[0] + " (" + p[2] + ")");
+                        codes.add(p[1]);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+        };
+        filter.run();
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { filter.run(); }
+            @Override public void afterTextChanged(android.text.Editable s) { }
+        });
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(search);
+        box.addView(list);
+        final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setTitle(LanguageManager.tr(this, "Select your country"))
+                .setView(box)
+                .create();
+        list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(android.widget.AdapterView<?> parent, View v, int position, long id) {
+                countryCode = codes.get(position);
+                tvCountry.setText(rows.get(position));
+                dialog.dismiss();
+            }
+        });
+        dialog.show();
     }
 
     private void showError(final String message) {

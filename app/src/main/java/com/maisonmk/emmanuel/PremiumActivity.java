@@ -107,6 +107,13 @@ public class PremiumActivity extends MkActivity {
 
         if (!session.isPremium()) loadLastPayment();
 
+        findViewById(R.id.btnCrypto).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(PremiumActivity.this, CryptoPayActivity.class));
+            }
+        });
+
         btnSendCode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

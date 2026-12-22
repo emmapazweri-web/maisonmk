@@ -35,6 +35,7 @@ public class LoginActivity extends MkActivity {
 
         etEmail = (EditText) findViewById(R.id.etEmail);
         etPassword = (EditText) findViewById(R.id.etPassword);
+        PasswordEye.attach(etPassword);
         btnLogin = (Button) findViewById(R.id.btnLogin);
         TextView tvGoRegister = (TextView) findViewById(R.id.tvGoRegister);
         TextView tvLanguage = (TextView) findViewById(R.id.tvLanguage);

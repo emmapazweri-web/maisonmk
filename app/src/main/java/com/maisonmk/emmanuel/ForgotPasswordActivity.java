@@ -43,7 +43,9 @@ public class ForgotPasswordActivity extends MkActivity {
         etEmail = (EditText) findViewById(R.id.etEmail);
         etCode = (EditText) findViewById(R.id.etCode);
         etPassword = (EditText) findViewById(R.id.etPassword);
+        PasswordEye.attach(etPassword);
         etConfirm = (EditText) findViewById(R.id.etConfirm);
+        PasswordEye.attach(etConfirm);
         btnSend = (Button) findViewById(R.id.btnSend);
         btnReset = (Button) findViewById(R.id.btnReset);
         tvInfo = (TextView) findViewById(R.id.tvInfo);
